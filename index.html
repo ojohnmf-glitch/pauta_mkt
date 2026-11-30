@@ -464,26 +464,6 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
 .panel .hgroup .hh .num { color: var(--fog); font-size: 13px; line-height: 1.4; }
 
 /* Prazos */
-/* Crono: calendário do mês */
-.cal-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.cal-title { font-size: 24px; font-weight: 800; letter-spacing: -0.025em; }
-.cal-btns { display: flex; gap: 4px; }
-.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-inline: calc(-1 * clamp(0px, (100vw - var(--page)) / 2 - 24px, 140px)); }
-.cal-nav, .cal-legend { margin-inline: calc(-1 * clamp(0px, (100vw - var(--page)) / 2 - 24px, 140px)); }
-.cal-head { font-size: 12px; font-weight: 600; color: var(--fog); text-align: center; padding: 4px 0; }
-.cal-cell { min-height: 150px; background: var(--paper); border-radius: 8px; box-shadow: var(--shadow); padding: 6px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.cal-cell.weekend { background: var(--mist); box-shadow: none; }
-.cal-cell.other { opacity: .45; }
-.cal-cell .day { font-size: 12px; color: var(--fog); line-height: 1; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 999px; align-self: flex-start; }
-.cal-cell.today .day { background: var(--primary); color: var(--on-accent); font-weight: 600; }
-.cal-chip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; width: 100%; text-align: left; border: 0; border-radius: 5px; padding: 4px 7px; font-size: 12.5px; line-height: 1.3; color: var(--ink); background: color-mix(in srgb, var(--fc) 55%, var(--paper)); overflow: hidden; overflow-wrap: anywhere; cursor: pointer; }
-.cal-chip:hover { background: var(--fc); }
-.cal-chip.late { color: var(--crit-text); font-weight: 600; }
-.cal-more { font-size: 11px; color: var(--fog); padding-left: 6px; }
-.cal-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 12px; color: var(--fog); }
-.cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.cal-legend i { width: 12px; height: 12px; border-radius: 3px; background: var(--fc); }
-.cal-legend .late { color: var(--crit-text); font-weight: 600; }
 .month { background: var(--paper); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 16px var(--card-pad) 8px; margin-bottom: 16px; }
 .month h3 { font-size: 15px; font-weight: 600; text-transform: capitalize; color: var(--ink); padding: 0 0 8px; line-height: 1.4; }
 
@@ -546,7 +526,6 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   .tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .row { grid-template-columns: 12px 10px minmax(0, 1fr) 24px 14px; }
   .row .due { grid-column: 3; text-align: left; align-items: flex-start; }
-  .cal, .cal-nav, .cal-legend { margin-inline: 0; } .cal { gap: 2px; } .cal-cell { min-height: 72px; padding: 4px; border-radius: 6px; } .cal-chip { font-size: 10px; padding: 2px 4px; -webkit-line-clamp: 3; } .cal-title { font-size: 20px; }
   .frentes-grid { grid-template-columns: 1fr; }
   .drawer { top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-width: none; max-height: 92dvh; border-radius: var(--r-card) var(--r-card) 0 0; margin-top: 0; }
   .drawer::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 9999px; background: var(--hairline); margin: 12px auto 0; }
@@ -587,8 +566,6 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   <div class="tabbar-inner">
     <nav class="tabs" role="tablist" aria-label="Visões">
       <button class="tab" role="tab" id="tab-semana" data-view="semana" aria-selected="true" aria-controls="content"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Semana</span><sup id="c-semana"></sup></button>
-      <button class="tab" role="tab" id="tab-responsaveis" data-view="responsaveis" aria-selected="false" aria-controls="content" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-3-1.8-5.2-4.5-5.8"/></svg><span>Responsáveis</span><sup id="c-responsaveis"></sup></button>
-      <button class="tab" role="tab" id="tab-crono" data-view="crono" aria-selected="false" aria-controls="content" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M12 14h2M16 14h2M8 18h2M12 18h2"/></svg><span>Crono</span><sup id="c-crono"></sup></button>
       <button class="tab" role="tab" id="tab-concluidos" data-view="concluidos" aria-selected="false" aria-controls="content" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><span>Concluídos</span><sup id="c-concluidos"></sup></button>
       <button class="tab" role="tab" id="tab-notas" data-view="notas" aria-selected="false" aria-controls="content" tabindex="-1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M10 8h5M10 12h5"/></svg><span>Notas e Pautas</span><sup id="c-notas"></sup></button>
     </nav>
@@ -626,7 +603,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   const ETAPAS = { nao_iniciado: 'Não iniciado', em_andamento: 'Em andamento', em_revisao: 'Em revisão', pausado: 'Pausado', concluido: 'Concluído' };
   const HORIZ = { agora: 'Agora', proximo: 'Próximo', depois: 'Depois' };
   const SAUDE = { ok: 'No prazo', atencao: 'Atenção', atrasado: 'Atrasado', critico: 'Crítico' };
-  const VIEWS = ['semana', 'responsaveis', 'crono', 'concluidos', 'notas'];
+  const VIEWS = ['semana', 'concluidos', 'notas'];
   const NOTA_TIPOS = { reuniao: 'Reunião', pauta: 'Pauta enviada', outro: 'Nota' };
   const DIAS_PARADO = 7; // dias no mesmo status, ou aguardando alguém, antes de virar atenção / crítico
   const DIAS_MARCO = 3;  // dias de folga antes da próxima entrega (atenção) e de atraso depois dela (crítico)
@@ -925,8 +902,6 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   function renderTabCounts() {
     const act = active(); const set = (id, n) => { const el = $('#' + id); if (el) el.textContent = n ? String(n) : ''; };
     set('c-semana', act.filter(p => p.horizonte === 'agora' && !isParked(p)).length);
-    set('c-responsaveis', new Set(act.map(p => String(p.responsavel || '').trim()).filter(Boolean)).size);
-    set('c-crono', act.filter(isLate).length);
     set('c-concluidos', all().filter(doneRecently).length);
     set('c-notas', Object.keys(state.notas).length);
   }
@@ -939,8 +914,6 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     c.setAttribute('aria-labelledby', 'tab-' + state.view);
     if (!state.loaded) { c.innerHTML = ''; return; }
     if (state.view === 'semana') c.innerHTML = viewSemana();
-    else if (state.view === 'responsaveis') c.innerHTML = viewResponsaveis();
-    else if (state.view === 'crono') c.innerHTML = viewCrono();
     else if (state.view === 'notas') c.innerHTML = viewNotas();
     else c.innerHTML = viewConcluidos();
     fitSide();
@@ -1114,45 +1087,6 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     return `<section class="box ferias open"><div class="box-head"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg><span class="t">Férias do time</span></div><div class="box-body">${list}${f}<input type="file" id="frFile" accept="image/*" data-meta="fform" aria-label="Escolher foto de fundo" tabindex="-1"></div></section>`;
   }
 
-  function viewResponsaveis() {
-    const act = active();
-    if (!act.length) return `<div class="empty">${filterActive() ? 'Nenhuma pauta corresponde à busca.' : 'Nenhuma pauta ativa.'}</div>`;
-    const by = {};
-    act.forEach(p => { const k = String(p.responsavel || '').trim(); (by[k] = by[k] || []).push(p); });
-    const names = Object.keys(by).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'pt-BR'));
-    return `<div class="frentes-grid">${names.map(n => {
-      const items = by[n]; const late = items.filter(isLate).length; const risk = items.filter(p => saudeDe(p) !== 'ok').length;
-      const meta = [`${items.length} ativa${items.length > 1 ? 's' : ''}`, late ? `${late} atrasada${late > 1 ? 's' : ''}` : '', risk ? `${risk} em atenção` : ''].filter(Boolean).join(', ');
-      const groups = ['agora', 'proximo', 'depois'].map(h => { const g = items.filter(p => p.horizonte === h); if (!g.length) return ''; return `<div class="hgroup" data-h="${h}"><div class="hh"><h3>${HORIZ[h]}</h3><span class="num">${g.length}</span></div><div class="list">${g.map(p => rowHTML(p, true, true, true)).join('')}</div></div>`; }).join('');
-      const key = `resp:${n || '_'}`;
-      return `<div class="panel gray${collapsed.has(key) ? ' collapsed' : ''}" data-key="${esc(key)}" style="--fc:var(--f-fila);--fcs:var(--paper)"><div class="panel-head" data-toggle-card><h2>${n ? esc(n) : 'Sem responsável'}</h2><span class="cnt num">${meta}</span>${TG}</div>${groups}</div>`;
-    }).join('')}</div>`;
-  }
-
-  // Crono: calendário do mês com os projetos plotados na data de entrega (próxima entrega; sem ela, o prazo final)
-  function viewCrono() {
-    const t = today(); const ref = state.ui.cronoMes || { y: t.getFullYear(), m: t.getMonth() };
-    const first = new Date(ref.y, ref.m, 1), last = new Date(ref.y, ref.m + 1, 0);
-    const start = new Date(first); start.setDate(first.getDate() - ((first.getDay() + 6) % 7)); // segunda da primeira semana
-    const end = new Date(last); end.setDate(last.getDate() + (6 - ((last.getDay() + 6) % 7)));
-    const keyOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const act = active(); const byDay = {}; const semData = [];
-    act.forEach(p => { const d = vencimento(p); if (!d) { semData.push(p); return; } (byDay[keyOf(d)] = byDay[keyOf(d)] || []).push(p); });
-    const title = first.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-    const cells = []; const todayKey = keyOf(t);
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      const k = keyOf(d); const items = (byDay[k] || []).slice().sort((a, b) => (a.ordem || 0) - (b.ordem || 0)); const other = d.getMonth() !== ref.m; const wk = d.getDay() === 0 || d.getDay() === 6;
-      const chips = items.slice(0, 5).map(p => { const f = fr(p.frente); const late = isLate(p); return `<button class="cal-chip${late ? ' late' : ''}" type="button" data-open="${esc(p.id)}" style="--fc:${f.cor}" title="${esc(p.titulo)}, ${esc(f.curto)}${p.responsavel ? ', ' + esc(p.responsavel) : ''}${late ? ', vencido' : ''}">${esc(p.titulo)}</button>`; }).join('') + (items.length > 5 ? `<span class="cal-more">+${items.length - 5}</span>` : '');
-      cells.push(`<div class="cal-cell${other ? ' other' : ''}${wk ? ' weekend' : ''}${k === todayKey ? ' today' : ''}"><span class="day num">${d.getDate()}</span>${chips}</div>`);
-    }
-    const nav = `<div class="cal-nav"><h2 class="cal-title">${title.charAt(0).toUpperCase() + title.slice(1)}</h2><div class="cal-btns"><button class="btn text" type="button" data-cal="-1" aria-label="Mês anterior"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button class="btn text" type="button" data-cal="0">Hoje</button><button class="btn text" type="button" data-cal="1" aria-label="Próximo mês"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div>`;
-    const heads = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map(x => `<div class="cal-head">${x}</div>`).join('');
-    const legenda = `<div class="cal-legend">${FRENTES.map(f => `<span><i style="--fc:${f.cor}"></i>${f.curto}</span>`).join('')}<span class="late">vencido</span></div>`;
-    let html = `<section class="block">${nav}<div class="cal">${heads}${cells.join('')}</div>${legenda}</section>`;
-    if (semData.length) html += `<section class="block">${head('Sem data de entrega', `${semData.length} projetos ativos sem próxima entrega nem prazo final.`)}${groupByFrente(semData, true, false, 'semdata')}</section>`;
-    return html;
-  }
-
   function viewConcluidos() {
     const done = all().filter(p => p.etapa === 'concluido').sort((a, b) => (b.concluidoEm || '').localeCompare(a.concluidoEm || ''));
     const arq = ((state.meta._vitorias || {}).arquivo || []).slice().sort((a, b) => String(b.arquivadoEm || '').localeCompare(String(a.arquivadoEm || '')));
@@ -1314,7 +1248,6 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       state.ui.notaDraft = null; persistNota(n); return;
     }
     const nx = e.target.closest('#notaExcluir'); if (nx) { const d = state.ui.notaDraft; if (!d || !d.id || state.canWrite === false) return; if (nx.dataset.arm) { removeNota(d.id); } else { nx.dataset.arm = '1'; nx.querySelector('span').textContent = 'Confirmar exclusão'; } return; }
-    const cal = e.target.closest('[data-cal]'); if (cal) { const t = today(); const cur = state.ui.cronoMes || { y: t.getFullYear(), m: t.getMonth() }; const n = Number(cal.dataset.cal); state.ui.cronoMes = n === 0 ? null : { y: cur.y + Math.floor((cur.m + n) / 12), m: ((cur.m + n) % 12 + 12) % 12 }; render(); return; }
     // Próximo passo na própria linha: marcar checklist e editar sem abrir o projeto
     if (e.target.closest('.inline-edit')) return;
     if (e.target.closest('.sub-add')) return;
