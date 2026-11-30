@@ -63,9 +63,6 @@ Cada pauta é um documento em `projetos/<id>` com os campos:
 ## Uso
 
 - **Semana**: scorecard de metas, avisos importantes e férias na lateral; resumo das demandas, prioridades do "Agora", estacionados, fila, backlog de ideias e concluídos.
-- **Por frente**: um cartão por frente; arraste pautas entre Agora, Próximo e Depois.
-- **Responsáveis**: um cartão por pessoa, com as pautas ativas por horizonte e a sigla da frente.
-- **Prazos**: vencidos, por mês e sem prazo.
 - **Concluídos**: histórico.
 - **Copiar resumo**: coloca na área de transferência um resumo formatado (HTML e texto) para colar no Outlook.
 - **Edição direta na pauta**: clique no próximo passo de uma pauta para editá-lo ali mesmo (salva sozinho; Esc desfaz, Ctrl+Enter ou clicar fora fecha). Clicar no título ou no resto da linha continua abrindo o projeto.
