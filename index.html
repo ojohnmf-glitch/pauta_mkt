@@ -1218,6 +1218,8 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   // ---------- Gaveta de edição ----------
   function openDrawer(id) { state.selected = id; state.ui.moreOpen = false; state.ui.agoraPendente = null; state.opener = document.activeElement; document.body.classList.add('has-drawer'); renderDrawer(state.projects[id], false); }
   const isBlank = p => p && !String(p.titulo || '').trim() && !String(p.proximoPasso || '').trim() && !String(p.notas || '').trim() && !(p.tags && p.tags.length);
+  // Projeto novo abre enxuto (nome, responsável, frente, próximo passo e subtarefas); o resto fica em "Mais detalhes"
+  const temDetalhes = p => p.horizonte !== 'proximo' || !!(p.marco || p.prazo || String(p.aguardando || '').trim() || p.tags.length || p.meta || String(p.notas || '').trim() || p.acompanhar) || p.etapa !== 'nao_iniciado';
   function closeDrawer() {
     const cur = state.selected && state.projects[state.selected];
     if (cur && state.canWrite !== false) { const n0 = cur.subtarefas.length; migrarChecklist(cur); if (cur.subtarefas.length !== n0) persist(cur, true, true); }
@@ -1240,26 +1242,26 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
         <div class="drawer-body">
           <h2 class="sr-only" id="drawerTitle">${p.titulo ? 'Editar ' + esc(p.titulo) : 'Novo projeto'}</h2>
           <div class="field"><input class="big" id="f-titulo" data-f="titulo" value="${esc(p.titulo)}" placeholder="Nome do projeto" aria-label="Nome do projeto"></div>
-          <div class="field"><label>Horizonte</label>${seg('horizonte', HORIZ, p.horizonte, 'Horizonte')}<div class="meta-line">Agora = prioridades da semana · Próximo = Na fila · Depois = Backlog de ideias</div>${regra}</div>
-          <div class="field"><label id="lbl-saude">Saúde (calculada)</label><div class="saude-line" id="saudeLine" aria-labelledby="lbl-saude">${saudeLineHTML(p)}</div>
-            <label class="check-line"><input type="checkbox" id="f-acomp" data-f="acompanhar" ${p.acompanhar ? 'checked' : ''}><span>Acompanhar dias na etapa${p.acompanhar && p.etapaDesde ? `, contando desde ${new Date(p.etapaDesde).toLocaleDateString('pt-BR')}` : ' (conta a partir de hoje; alerta após ' + DIAS_PARADO + ' dias parado)'}</span></label></div>
-          <div class="field"><label for="f-next">Próximo passo</label>${fmtBar('f-next', false)}<textarea id="f-next" class="next" data-f="proximoPasso" rows="${Math.min(10, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}">${esc(p.proximoPasso)}</textarea></div>
-          <div class="field"><label>Subtarefas</label>${subsHTML(p, state.canWrite !== false)}</div>
           <div class="grid2">
             <div class="field"><label for="f-resp">Responsável</label><input id="f-resp" data-f="responsavel" value="${esc(p.responsavel)}"></div>
-            <div class="field"><label for="f-marco">Data da próxima entrega</label><input type="date" id="f-marco" data-f="marco" value="${esc(p.marco)}"></div>
+  <div class="field"><label for="f-frente">Frente</label><select id="f-frente" data-f="frente">${FRENTES.map(x => `<option value="${x.id}" ${x.id === p.frente ? 'selected' : ''}>${x.nome}</option>`).join('')}</select></div>
           </div>
+          <div class="field"><label for="f-next">Próximo passo</label>${fmtBar('f-next', false)}<textarea id="f-next" class="next" data-f="proximoPasso" rows="${Math.min(10, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}">${esc(p.proximoPasso)}</textarea></div>
+          <div class="field"><label>Subtarefas</label>${subsHTML(p, state.canWrite !== false)}</div>
+          <div class="field more ${state.ui.moreOpen || temDetalhes(p) ? '' : 'collapsed'}" id="moreField"><button class="btn reveal" type="button" id="moreToggle">${I.plus}<span>Mais detalhes: horizonte, datas, etapa…</span></button><div class="more-body">
+          <div class="field"><label>Horizonte</label>${seg('horizonte', HORIZ, p.horizonte, 'Horizonte')}<div class="meta-line">Agora = prioridades da semana · Próximo = Na fila · Depois = Backlog de ideias</div>${regra}</div>
           <div class="grid2">
+            <div class="field"><label for="f-marco">Data da próxima entrega</label><input type="date" id="f-marco" data-f="marco" value="${esc(p.marco)}"></div>
             <div class="field"><label for="f-prazo">Prazo final</label><input type="date" id="f-prazo" data-f="prazo" value="${esc(p.prazo)}"></div>
-            <div class="field"><label for="f-aguard">Aguardando quem</label><input id="f-aguard" data-f="aguardando" value="${esc(p.aguardando)}" placeholder="John, agência, comercial, P&amp;D, cliente" list="aguardList"><datalist id="aguardList">${[...new Set(allRaw().map(x => String(x.aguardando || '').trim()).concat(allRaw().map(x => String(x.responsavel || '').trim())).filter(Boolean))].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
           </div>
-          <div class="field"><label for="f-frente">Frente</label><select id="f-frente" data-f="frente">${FRENTES.map(x => `<option value="${x.id}" ${x.id === p.frente ? 'selected' : ''}>${x.nome}</option>`).join('')}</select></div>
-          <div class="field more ${state.ui.moreOpen || p.tags.length || p.meta ? '' : 'collapsed'}" id="moreField"><button class="btn reveal" type="button" id="moreToggle">${I.plus}<span>Mais detalhes: etapa, tags e meta</span></button><div class="more-body">
+            <div class="field"><label for="f-aguard">Aguardando quem</label><input id="f-aguard" data-f="aguardando" value="${esc(p.aguardando)}" placeholder="John, agência, comercial, P&amp;D, cliente" list="aguardList"><datalist id="aguardList">${[...new Set(allRaw().map(x => String(x.aguardando || '').trim()).concat(allRaw().map(x => String(x.responsavel || '').trim())).filter(Boolean))].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
+          <div class="field"><label id="lbl-saude">Saúde (calculada)</label><div class="saude-line" id="saudeLine" aria-labelledby="lbl-saude">${saudeLineHTML(p)}</div>
+            <label class="check-line"><input type="checkbox" id="f-acomp" data-f="acompanhar" ${p.acompanhar ? 'checked' : ''}><span>Acompanhar dias na etapa${p.acompanhar && p.etapaDesde ? `, contando desde ${new Date(p.etapaDesde).toLocaleDateString('pt-BR')}` : ' (conta a partir de hoje; alerta após ' + DIAS_PARADO + ' dias parado)'}</span></label></div>
           <div class="field"><label for="f-etapa">Etapa</label><select id="f-etapa" data-f="etapa">${Object.keys(ETAPAS).map(k => `<option value="${k}" ${k === p.etapa ? 'selected' : ''}>${ETAPAS[k]}</option>`).join('')}</select></div>
           <div class="field"><label for="f-tags">Tags</label><input id="f-tags" data-f="tags" value="${esc(p.tags.join(', '))}" placeholder="Bordon, Exeter (separadas por vírgula)"></div>
           <div class="field"><label for="f-meta">Meta que este projeto move</label><select id="f-meta" data-f="meta"><option value="">Nenhuma</option>${METAS_GRUPOS.map(g => { const ms = metasAll().filter(m => m.grupo === g.id); return ms.length ? `<optgroup label="${esc(g.nome)}">${ms.map(m => `<option value="${esc(m.id)}" ${m.id === p.meta ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></div>
-          </div></div>
           <div class="field ${p.notas ? '' : 'collapsed'}" id="notasField"><label for="f-notas">Comentários adicionais</label><button class="btn reveal" type="button" id="notasToggle">${I.plus}<span>Adicionar comentários</span></button><textarea id="f-notas" data-f="notas" placeholder="Contexto, decisões, riscos">${esc(p.notas)}</textarea></div>
+          </div></div>
           <div class="meta-line">Atualizado ${p.atualizadoEm ? new Date(p.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'}${p.concluidoEm ? ', concluído ' + new Date(p.concluidoEm).toLocaleDateString('pt-BR') : ''}</div>
         </div>
         <div class="drawer-foot"><span class="savestate" id="saveState" role="status" aria-live="polite">${state.canWrite === false ? 'Somente leitura' : 'Salvo automaticamente'}</span>
@@ -1341,7 +1343,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (e.target.closest('#btnReabrir')) { p.etapa = 'em_andamento'; p.etapaDesde = new Date().toISOString(); p.concluidoEm = ''; persist(p, true); renderDrawer(p, false); return; }
     const ex = e.target.closest('#btnExcluir'); if (ex) { if (ex.dataset.arm) { remove(p); } else { ex.dataset.arm = '1'; ex.querySelector('span').textContent = 'Confirmar exclusão'; } return; }
     if (e.target.closest('#notasToggle')) { $('#notasField').classList.remove('collapsed'); $('#f-notas').focus(); return; }
-    if (e.target.closest('#moreToggle')) { state.ui.moreOpen = true; $('#moreField').classList.remove('collapsed'); $('#f-etapa').focus(); return; }
+    if (e.target.closest('#moreToggle')) { state.ui.moreOpen = true; $('#moreField').classList.remove('collapsed'); const h = $('[data-seg="horizonte"] [aria-pressed="true"]'); if (h) h.focus(); return; }
   });
   // Scorecard
   document.addEventListener('click', e => {
