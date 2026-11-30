@@ -1052,6 +1052,8 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     clearTimeout(metaTimers[m.id]); if (immediate) return save(); metaTimers[m.id] = setTimeout(save, 600);
   }
 
+  // Caixa "Metas do time" na lateral da Semana: oculta por enquanto; troque para true para voltar a exibir
+  const MOSTRAR_METAS = false;
   function viewSemana() {
     const act = active();
     const parked = act.filter(isParked);
@@ -1062,9 +1064,9 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const done = all().filter(doneRecently);
     const vazio = !act.length && !done.length ? (filterActive() ? `<div class="empty">Nenhuma pauta corresponde à busca.</div>` : `<div class="empty">Nenhum projeto cadastrado ainda. Use “Novo projeto” para incluir a primeira pauta da área.</div>`) : '';
     return `<div class="semana">
-      <aside class="side" aria-label="Vitórias, metas, avisos e férias">
-      ${vitoriasHTML()}${tarefasHTML()}${avisosHTML()}${feriasHTML()}
-      <section class="box metas open" aria-label="Metas do time"><div class="box-head"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span class="t">Metas do time</span></div><div class="box-body">${scorecardHTML()}</div></section>
+      <aside class="side" aria-label="Vitórias, avisos, tarefas e férias">
+      ${vitoriasHTML()}${avisosHTML()}${tarefasHTML()}${feriasHTML()}
+      ${MOSTRAR_METAS ? `<section class="box metas open" aria-label="Metas do time"><div class="box-head"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span class="t">Metas do time</span></div><div class="box-body">${scorecardHTML()}</div></section>` : ''}
       </aside>
       <div class="semana-main">${vazio || `
       <section class="block" data-sec="agora">${head('Prioridades da semana')}
