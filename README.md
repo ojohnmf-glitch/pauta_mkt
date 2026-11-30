@@ -68,6 +68,7 @@ Cada pauta é um documento em `projetos/<id>` com os campos:
 - **Prazos**: vencidos, por mês e sem prazo.
 - **Concluídos**: histórico.
 - **Copiar resumo**: coloca na área de transferência um resumo formatado (HTML e texto) para colar no Outlook.
+- **Edição direta na pauta**: clique no próximo passo de uma pauta para editá-lo ali mesmo (salva sozinho; Esc desfaz, Ctrl+Enter ou clicar fora fecha). A caixinha do checklist marca e desmarca com um clique. Enter numa linha de tópico ou checklist cria a próxima. Clicar no título ou no resto da linha continua abrindo o projeto.
 - Clique na faixa de um cartão para recolher ou expandir; "Recolher tudo" na linha de busca vale para a aba aberta.
 - Arraste pela alça de seis pontos para reordenar. Alt + seta para cima ou para baixo faz o mesmo pelo teclado.
 

@@ -18,7 +18,7 @@
 /* Hallmark · answered F19 · running weights are 400, 600 and 700; 500 was removed from every control and label */
 /* Hallmark · answered F4 · Copiar resumo is a text action beside the one filled primary, Novo projeto */
 /* Hallmark · answered F7 · the seven selectors are form fields; one field recipe is the system, and buttons, chips and cards each differ from it */
-/* Hallmark · waive 39b · button.row opens a record and its height is the record's content, three to six lines · a list row is not a control strip */
+/* Hallmark · waive 39b · div.row opens a record (próximo passo e checklist editáveis na própria linha) and its height is the record's content, three to six lines · a list row is not a control strip */
 /* Things — gallery-quiet: canvas Mist, cartões Paper com raio 18px e sombra dupla, texto Ink/Fog, um único azul (Signal) para cada momento interativo. Nav flutua sem fundo; seções separadas por espaço, não por linhas. */
 :root {
   color-scheme: light;
@@ -390,6 +390,17 @@ section.block[data-sec="parked"] .row.paused { opacity: 1; }
 .ring .check { fill: none; stroke: var(--on-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ring .full { fill: var(--blue); }
 .row .chev { width: 14px; height: 14px; color: var(--silver); flex: none; }
+/* Próximo passo editável direto na linha */
+.row .steps.editable { cursor: text; border-radius: 6px; margin-inline: -6px; padding: 2px 6px; transition: background .12s, box-shadow .12s; }
+.row .steps.editable:hover { background: var(--paper); box-shadow: inset 0 0 0 1px var(--hairline); }
+.row .steps .box.tick { padding: 0; background: transparent; cursor: pointer; }
+.row .steps .step.done .box.tick { background: var(--blue); }
+.row .steps .box.tick:hover { border-color: var(--blue); }
+.row .none.editable { cursor: text; text-decoration: underline dotted; text-underline-offset: 3px; }
+.row .inline-edit { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; cursor: auto; }
+.row .inline-edit .fmt-bar button { width: 28px; height: 26px; font-size: 12px; }
+.row .inline-edit textarea { width: 100%; border: 1px solid var(--blue); border-radius: 6px; padding: 8px 10px; font-size: 15px; line-height: 1.5; background: var(--paper); color: var(--ink); resize: vertical; min-height: 72px; }
+.row .inline-edit .hint-line { font-size: 12px; color: var(--fog); }
 /* Arrastar para reordenar */
 .grip { width: 12px; height: 22px; color: var(--silver); cursor: grab; touch-action: none; display: grid; place-items: center; opacity: .5; border-radius: 4px; }
 .grip svg { width: 10px; height: 16px; fill: currentColor; }
@@ -639,7 +650,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   let collapsed = new Set(); try { collapsed = new Set(JSON.parse(localStorage.getItem('pautas.collapsed') || '[]')); } catch (x) {}
   const saveCollapsed = () => { try { localStorage.setItem('pautas.collapsed', JSON.stringify([...collapsed])); } catch (x) {} };
   const TG = '<button class="tg" type="button" aria-label="Recolher ou expandir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
-  const state = { projects: {}, metas: {}, notas: {}, meta: { _avisos: { itens: [] }, _tarefas: { texto: '' }, _ferias: { itens: [] }, _vitorias: { itens: [], arquivo: [] } }, ui: { vitForm: false, feriasEdit: null, avisosOpen: null, avisoForm: null, tarefasOpen: null, tarefasEdit: false, feriasForm: false, feriasFoto: null, searchOpen: false, notaDraft: null, moreOpen: false, cronoMes: null }, view: 'semana', selected: null, db: null, canWrite: null, loaded: false, opener: null, q: '', resp: '', tag: '' };
+  const state = { projects: {}, metas: {}, notas: {}, meta: { _avisos: { itens: [] }, _tarefas: { texto: '' }, _ferias: { itens: [] }, _vitorias: { itens: [], arquivo: [] } }, ui: { vitForm: false, feriasEdit: null, avisosOpen: null, avisoForm: null, tarefasOpen: null, tarefasEdit: false, feriasForm: false, feriasFoto: null, searchOpen: false, notaDraft: null, moreOpen: false, cronoMes: null, inlineEdit: null, inlineOrig: '' }, view: 'semana', selected: null, db: null, canWrite: null, loaded: false, opener: null, q: '', resp: '', tag: '' };
   const $ = (s, el) => (el || document).querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fr = id => FRENTES.find(f => f.id === id) || FRENTES[0];
@@ -730,14 +741,41 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       return { kind: 'text', text: l.trim() };
     });
   }
+  // Índice do passo (linhas não vazias) -> índice da linha no texto bruto
+  const stepLine = (txt, si) => { const ls = String(txt || '').split(/\r?\n/); let k = -1; for (let i = 0; i < ls.length; i++) { if (ls[i].trim()) k++; if (k === si) return i; } return -1; };
+  function toggleStep(p, si) {
+    const ls = String(p.proximoPasso || '').split(/\r?\n/); const i = stepLine(p.proximoPasso, si); if (i < 0) return;
+    ls[i] = ls[i].replace(/\[( |x|X)\]/, (m, c) => c === ' ' ? '[x]' : '[ ]');
+    p.proximoPasso = ls.join('\n'); persist(p, true);
+  }
+  function startInline(id, si) {
+    const p = state.projects[id]; if (!p || state.canWrite === false) return;
+    state.ui.inlineEdit = id; state.ui.inlineOrig = p.proximoPasso || ''; render();
+    const ta = document.getElementById('inl-' + id); if (!ta) return;
+    ta.focus();
+    let pos = ta.value.length;
+    if (si != null) { const ls = ta.value.split('\n'); const li = stepLine(ta.value, si); if (li >= 0) pos = ls.slice(0, li + 1).join('\n').length; }
+    ta.setSelectionRange(pos, pos);
+  }
+  function endInline(cancel, refocus) {
+    const id = state.ui.inlineEdit; if (!id) return;
+    const p = state.projects[id]; const changed = p && p.proximoPasso !== state.ui.inlineOrig;
+    state.ui.inlineEdit = null;
+    const ae = document.activeElement; if (ae && ae.closest && ae.closest('.inline-edit')) ae.blur(); // senão o render() fica bloqueado pelo foco no campo
+    if (cancel && changed) { p.proximoPasso = state.ui.inlineOrig; persist(p, true); }
+    else if (changed && saveTimers[id]) { clearTimeout(saveTimers[id]); persist(p, true, true); } // grava já o que estava no aguardo
+    else render();
+    if (refocus) { const row = document.querySelector(`.row[data-open="${CSS.escape(id)}"]`); if (row) row.focus({ preventScroll: true }); }
+  }
   const checklist = p => { const c = parseSteps(p.proximoPasso).filter(x => x.kind === 'check'); return { n: c.length, d: c.filter(x => x.done).length }; };
   // Marcação leve dentro do texto: **negrito**, *itálico*, __sublinhado__
   const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/(^|[^*])\*([^*\n]+?)\*/g, '$1<i>$2</i>');
   const plain = t => String(t).replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1').replace(/(^|[^*])\*([^*\n]+?)\*/g, '$1$2');
   const CHECK_BTN = '<button type="button" data-fmt="check" aria-label="Checklist" title="Checklist"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="6" height="6" rx="1.2"/><path d="M4.5 8l1.5 1.5L8.5 6.5M12 8h9M12 16h9"/><rect x="3" y="13" width="6" height="6" rx="1.2"/></svg></button>';
   const fmtBar = (id, withCheck) => `<div class="fmt-bar" role="toolbar" aria-label="Formatação" data-for="${id}"><button type="button" data-fmt="b" aria-label="Negrito" title="Negrito"><b>B</b></button><button type="button" data-fmt="i" aria-label="Itálico" title="Itálico"><i>I</i></button><button type="button" data-fmt="u" aria-label="Sublinhado" title="Sublinhado"><u>U</u></button><span class="sep" aria-hidden="true"></span><button type="button" data-fmt="ul" aria-label="Tópico" title="Tópico"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg></button>${withCheck ? CHECK_BTN : ''}</div>`;
-  function stepsHTML(txt) {
+  function stepsHTML(txt, pid) {
     const st = parseSteps(txt); if (!st.length) return '';
+    if (pid) return `<span class="steps editable" data-inl="${esc(pid)}" title="Clique para editar">${st.map((x, i) => x.kind === 'check' ? `<span class="step ${x.done ? 'done' : ''}" data-si="${i}"><button type="button" class="box tick" data-chk="${esc(pid)}" data-si="${i}" aria-pressed="${x.done}" aria-label="${x.done ? 'Desmarcar' : 'Marcar como feito'}: ${esc(plain(x.text))}"></button><span class="txt">${inline(x.text)}</span></span>` : `<span class="step" data-si="${i}">${x.kind === 'bullet' ? '<span class="bul" aria-hidden="true"></span>' : ''}<span class="txt">${inline(x.text)}</span></span>`).join('')}</span>`;
     return `<span class="steps">${st.map(x => x.kind === 'check' ? `<span class="step ${x.done ? 'done' : ''}"><span class="box" aria-hidden="true"></span><span class="txt">${x.done ? '<span class="sr-only">feito: </span>' : ''}${inline(x.text)}</span></span>` : x.kind === 'bullet' ? `<span class="step"><span class="bul" aria-hidden="true"></span><span class="txt">${inline(x.text)}</span></span>` : `<span class="step"><span class="txt">${inline(x.text)}</span></span>`).join('')}</span>`;
   }
   function ringHTML(p) {
@@ -820,7 +858,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     renderFilters(); if (state.loaded) renderTabCounts();
     const c = $('#content');
     const ae = document.activeElement;
-    if (ae && ae.dataset && (ae.dataset.meta || ae.dataset.mval != null || ae.dataset.mmeta != null || ae.dataset.mnivel != null || ae.dataset.mtxt != null || ae.dataset.nf != null) && c.contains(ae)) return; // digitando em avisos, férias, scorecard ou nota: não redesenha
+    if (ae && ae.dataset && (ae.dataset.meta || ae.dataset.mval != null || ae.dataset.mmeta != null || ae.dataset.mnivel != null || ae.dataset.mtxt != null || ae.dataset.nf != null || ae.dataset.inline != null || (ae.closest && ae.closest('.inline-edit'))) && c.contains(ae)) return; // digitando em avisos, férias, scorecard ou nota: não redesenha
     c.setAttribute('aria-labelledby', 'tab-' + state.view);
     if (!state.loaded) { c.innerHTML = ''; return; }
     if (state.view === 'semana') c.innerHTML = viewSemana();
@@ -856,12 +894,20 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const since = p.acompanhar && p.etapa !== 'concluido' && !(compact && dE === 0) ? `<span class="since">${ETAPAS[p.etapa] || esc(p.etapa)} ${dE === 0 ? 'desde hoje' : `há ${dE} dia${dE === 1 ? '' : 's'}`}</span>` : '';
     const wait = dA != null && p.etapa !== 'concluido' ? `<span class="wait ${dA > DIAS_PARADO ? 'crit' : ''}">aguardando ${esc(p.aguardando.trim())}</span>` : '';
     const due = `<span class="due ${dc}">${p.prazo && state.view === 'crono' ? `<span><span class="sr-only">Prazo </span>${fmtDate(p.prazo)}${dc === 'late' ? ', atrasado' : dc === 'soon' ? '<span class="sr-only">, vence esta semana</span>' : ''}</span>` : ''}${since}${wait}</span>`;
-    const sub = hideWho ? '' : compact ? `<span class="sub"><span class="who">${esc(p.responsavel)}</span></span>` : `<span class="sub"><span class="who">${esc(p.responsavel)}</span>${marco}${p.proximoPasso ? '' : '<span class="none">Próximo passo não definido</span>'}</span>${stepsHTML(p.proximoPasso)}`;
-    return `<button class="row${p.etapa === 'pausado' ? ' paused' : ''}" data-open="${esc(p.id)}" type="button">
+    const canEdit = state.canWrite !== false;
+    const editing = canEdit && state.ui.inlineEdit === p.id;
+    const steps = editing ? inlineEditHTML(p) : canEdit ? stepsHTML(p.proximoPasso, p.id) : stepsHTML(p.proximoPasso);
+    const none = p.proximoPasso || editing ? '' : canEdit ? `<span class="none editable" data-inl="${esc(p.id)}" title="Clique para escrever o próximo passo">Próximo passo não definido</span>` : '<span class="none">Próximo passo não definido</span>';
+    const sub = hideWho ? '' : compact ? `<span class="sub"><span class="who">${esc(p.responsavel)}</span></span>` : `<span class="sub"><span class="who">${esc(p.responsavel)}</span>${marco}${none}</span>${steps}`;
+    return `<div class="row${p.etapa === 'pausado' ? ' paused' : ''}" data-open="${esc(p.id)}" tabindex="0" aria-label="${esc(p.titulo || 'Sem título')}. Enter abre o projeto">
       <span class="grip" data-grip title="Arrastar para reordenar" aria-hidden="true">${I.grip}</span>
       <span class="dot ${saude}" aria-hidden="true"></span>
       <span class="main"><span class="title"><span class="sr-only">${SAUDE[saude]}${sd.why ? ', ' + esc(sd.why) : ''}: </span>${esc(p.titulo) || '<em>Sem título</em>'} ${chips}${inc}</span>${sub}</span>
-      ${due}${ringHTML(p)}${I.chev}</button>`;
+      ${due}${ringHTML(p)}${I.chev}</div>`;
+  }
+  function inlineEditHTML(p) {
+    const id = 'inl-' + p.id;
+    return `<span class="inline-edit" data-inline-wrap="${esc(p.id)}">${fmtBar(id, true)}<textarea id="${esc(id)}" data-inline="${esc(p.id)}" rows="${Math.min(12, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}" aria-label="Próximo passo de ${esc(p.titulo)}" placeholder="- [ ] tarefa&#10;- tópico">${esc(p.proximoPasso)}</textarea><span class="hint-line">Salva sozinho. Esc desfaz, Ctrl+Enter ou clicar fora fecha.</span></span>`;
   }
   function groupByFrente(list, compact, gray, sec) {
     return FRENTES.map(f => {
@@ -1187,6 +1233,10 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     }
     const nx = e.target.closest('#notaExcluir'); if (nx) { const d = state.ui.notaDraft; if (!d || !d.id || state.canWrite === false) return; if (nx.dataset.arm) { removeNota(d.id); } else { nx.dataset.arm = '1'; nx.querySelector('span').textContent = 'Confirmar exclusão'; } return; }
     const cal = e.target.closest('[data-cal]'); if (cal) { const t = today(); const cur = state.ui.cronoMes || { y: t.getFullYear(), m: t.getMonth() }; const n = Number(cal.dataset.cal); state.ui.cronoMes = n === 0 ? null : { y: cur.y + Math.floor((cur.m + n) / 12), m: ((cur.m + n) % 12 + 12) % 12 }; render(); return; }
+    // Próximo passo na própria linha: marcar checklist e editar sem abrir o projeto
+    if (e.target.closest('.inline-edit')) return;
+    const ck = e.target.closest('[data-chk]'); if (ck) { if (state.canWrite === false) return; const p0 = state.projects[ck.dataset.chk]; if (p0) { toggleStep(p0, Number(ck.dataset.si)); const again = document.querySelector(`[data-chk="${CSS.escape(ck.dataset.chk)}"][data-si="${ck.dataset.si}"]`); if (again) again.focus({ preventScroll: true }); } return; }
+    const inl = e.target.closest('[data-inl]'); if (inl && state.canWrite !== false) { if (window.getSelection && String(window.getSelection()).length) return; const st = e.target.closest('[data-si]'); startInline(inl.dataset.inl, st ? Number(st.dataset.si) : null); return; }
     const open = e.target.closest('[data-open]'); if (open) { openDrawer(open.dataset.open); return; }
     const nw = e.target.closest('[data-new]'); if (nw) { showMenu(false); $('#btnNovo').focus(); novo(nw.dataset.new); return; }
     if (e.target.closest('#btnNovo')) { if (state.canWrite === false) return; showMenu($('#novoMenu').hidden); return; }
@@ -1298,6 +1348,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   document.addEventListener('input', e => {
     if (e.target.id === 'q') { state.q = e.target.value; render(); return; }
     if (e.target.dataset.meta === 'tarefas') { if (state.canWrite === false) return; state.meta._tarefas.texto = e.target.value; persistMeta('_tarefas', false); return; }
+    if (e.target.dataset.inline != null) { if (state.canWrite === false) return; const pi = state.projects[e.target.dataset.inline]; if (!pi) return; pi.proximoPasso = e.target.value; e.target.rows = Math.min(12, Math.max(3, e.target.value.split('\n').length + 1)); persist(pi, false); return; }
     const p = state.selected && state.projects[state.selected]; if (!p || state.canWrite === false) return;
     const f = e.target.dataset.f;
     if (f) {
@@ -1323,7 +1374,23 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (e.key === 'Escape' && !$('#respMenu').hidden) { showResp(false); $('#respBtn').focus(); return; }
     if (e.key === 'Escape' && !$('#tagMenu').hidden) { showTag(false); $('#tagBtn').focus(); return; }
     if (e.key === 'Escape' && e.target.id === 'q') { state.q = ''; e.target.value = ''; state.ui.searchOpen = false; render(); $('#btnSearch').focus(); return; }
+    if (e.target.dataset && e.target.dataset.inline != null) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endInline(true, true); return; }
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); endInline(false, true); return; }
+      // Enter numa linha de checklist ou tópico continua a lista; Enter numa linha vazia da lista encerra
+      if (e.key === 'Enter' && !e.shiftKey) {
+        const ta = e.target, v = ta.value, s0 = ta.selectionStart; if (s0 !== ta.selectionEnd) return;
+        const ls = v.lastIndexOf('\n', s0 - 1) + 1; const line = v.slice(ls, s0);
+        const m = line.match(/^(\s*(?:[-*•]\s+)?\[[ xX]\]\s*|\s*[-*•]\s+)(.*)$/); if (!m) return;
+        e.preventDefault();
+        if (!m[2].trim() && v.slice(s0, (v.indexOf('\n', s0) + 1 || v.length + 1) - 1).trim() === '') { ta.value = v.slice(0, ls) + v.slice(s0); ta.setSelectionRange(ls, ls); }
+        else { const pre = /\[/.test(m[1]) ? m[1].replace(/\[[xX]\]/, '[ ]') : m[1]; ta.value = v.slice(0, s0) + '\n' + pre + v.slice(s0); const np = s0 + 1 + pre.length; ta.setSelectionRange(np, np); }
+        ta.dispatchEvent(new Event('input', { bubbles: true })); return;
+      }
+      return;
+    }
     if (e.key === 'Escape' && state.selected) { closeDrawer(); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('row') && e.target.dataset.open) { e.preventDefault(); openDrawer(e.target.dataset.open); return; }
     // Alt+seta: move a pauta na lista
     const rowEl = e.target.closest && e.target.closest('.row');
     if (rowEl && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && state.canWrite !== false) {
@@ -1350,6 +1417,17 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
+  document.addEventListener('focusout', e => {
+    const wrap = e.target && e.target.closest && e.target.closest('.inline-edit'); if (!wrap) return;
+    // Com o botão do mouse pressionado, espera o clique terminar para não redesenhar o alvo no meio dele
+    const close = () => setTimeout(() => { const ae = document.activeElement; if (state.ui.inlineEdit && !(ae && ae.closest && ae.closest('.inline-edit'))) endInline(false); }, 0);
+    if (pointerDown) document.addEventListener('pointerup', close, { once: true }); else close();
+  });
+  let pointerDown = false;
+  document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('.inline-edit .fmt-bar')) e.preventDefault(); }); // mantém o foco no texto
+  document.addEventListener('pointerdown', () => { pointerDown = true; }, true);
+  document.addEventListener('pointerup', () => { pointerDown = false; }, true);
+  document.addEventListener('pointercancel', () => { pointerDown = false; }, true);
   document.addEventListener('focusout', e => { if (e.target && e.target.id === 'q' && !state.q) { state.ui.searchOpen = false; setTimeout(render, 0); } });
   document.addEventListener('focusout', e => { const k = e.target && e.target.dataset && e.target.dataset.meta; if (k === 'tarefas') setTimeout(() => { const ae = document.activeElement; if (!ae || (ae.dataset.meta !== k && !ae.closest('.fmt-bar'))) render(); }, 0); });
 
