@@ -56,8 +56,8 @@ Cada pauta é um documento em `projetos/<id>` com os campos:
 `titulo`, `frente` (`alpmi` | `alpme` | `innme` | `inov`), `tags[]`,
 `etapa` (`nao_iniciado` | `em_andamento` | `em_revisao` | `pausado` | `concluido`),
 `horizonte` (`agora` | `proximo` | `depois`), `saude` (`ok` | `atencao` | `critico`),
-`responsavel`, `proximoPasso` (texto livre; linhas com `- ` viram tópicos e
-`[ ]` / `[x]` viram checklist), `prazo` (`AAAA-MM-DD`), `notas`, `ordem`
+`responsavel`, `proximoPasso` (texto livre de contexto; linhas com `- ` viram tópicos),
+`subtarefas[]` (`{ id, texto, responsavel, data, feito }`; linhas antigas `[ ]` / `[x]` do próximo passo são convertidas em subtarefas automaticamente), `prazo` (`AAAA-MM-DD`), `notas`, `ordem`
 (número usado para ordenar), `atualizadoEm` e `concluidoEm` (ISO 8601).
 
 ## Uso
@@ -68,7 +68,8 @@ Cada pauta é um documento em `projetos/<id>` com os campos:
 - **Prazos**: vencidos, por mês e sem prazo.
 - **Concluídos**: histórico.
 - **Copiar resumo**: coloca na área de transferência um resumo formatado (HTML e texto) para colar no Outlook.
-- **Edição direta na pauta**: clique no próximo passo de uma pauta para editá-lo ali mesmo (salva sozinho; Esc desfaz, Ctrl+Enter ou clicar fora fecha). A caixinha do checklist marca e desmarca com um clique. Enter numa linha de tópico ou checklist cria a próxima. Clicar no título ou no resto da linha continua abrindo o projeto.
+- **Edição direta na pauta**: clique no próximo passo de uma pauta para editá-lo ali mesmo (salva sozinho; Esc desfaz, Ctrl+Enter ou clicar fora fecha). Clicar no título ou no resto da linha continua abrindo o projeto.
+- **Subtarefas**: cada pauta tem uma lista de subtarefas, na linha e no card. Digite em "+ Nova subtarefa" e Enter (terminar com `@Nome` já define o responsável). Um clique na caixinha marca como feita; clique no texto para editar, definir responsável e data; o × remove (pede confirmação). O anel à direita mostra o progresso, e as subtarefas entram no resumo de e-mail.
 - Clique na faixa de um cartão para recolher ou expandir; "Recolher tudo" na linha de busca vale para a aba aberta.
 - Arraste pela alça de seis pontos para reordenar. Alt + seta para cima ou para baixo faz o mesmo pelo teclado.
 

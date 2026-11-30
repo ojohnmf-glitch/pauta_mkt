@@ -390,6 +390,35 @@ section.block[data-sec="parked"] .row.paused { opacity: 1; }
 .ring .check { fill: none; stroke: var(--on-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ring .full { fill: var(--blue); }
 .row .chev { width: 14px; height: 14px; color: var(--silver); flex: none; }
+/* Subtarefas */
+.subs { display: flex; flex-direction: column; gap: 1px; margin-top: 2px; font-size: 15px; line-height: 1.5; color: var(--fog); }
+.sub-item { display: flex; align-items: flex-start; gap: 8px; border-radius: 6px; margin-inline: -6px; padding: 1px 6px; }
+.sub-item .box { flex: none; width: 15px; height: 15px; margin-top: 4px; border-radius: 3px; border: 1.5px solid var(--silver); display: grid; place-items: center; padding: 0; background: transparent; }
+.sub-item .box.tick { cursor: pointer; } .sub-item .box.tick:hover { border-color: var(--blue); }
+.sub-item.done .box { background: var(--blue); border-color: var(--blue); }
+.sub-item.done .box::after { content: ""; width: 4px; height: 7px; border: solid var(--on-accent); border-width: 0 1.5px 1.5px 0; transform: translateY(-1px) rotate(45deg); }
+.sub-item .txt { min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.sub-item.done .txt { text-decoration: line-through; color: var(--fog); }
+.sub-item [data-sub-edit] { cursor: text; }
+.sub-meta { display: inline-flex; gap: 8px; flex: none; font-size: 13px; color: var(--ash); margin-top: 1px; }
+.sub-meta .dt.late { color: var(--crit-text); font-weight: 600; }
+.sub-item .sub-rm { flex: none; margin-left: auto; border: 0; background: transparent; color: var(--silver); padding: 2px 4px; border-radius: 4px; font-size: 12px; opacity: 0; display: inline-flex; align-items: center; }
+.sub-item .sub-rm svg { width: 12px; height: 12px; }
+.sub-item:hover .sub-rm, .sub-item .sub-rm:focus-visible, .sub-item .sub-rm.arm { opacity: 1; }
+.sub-item .sub-rm.arm { color: var(--crit-text); font-weight: 600; }
+.sub-item:hover { background: var(--paper); }
+.sub-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 2px 0; cursor: auto; }
+.sub-form input { border: 1px solid var(--field-edge); border-radius: 6px; padding: 4px 8px; font-size: 14px; background: var(--paper); color: var(--ink); min-height: 32px; }
+.sub-form input[data-sf="texto"] { flex: 1 1 220px; border-color: var(--blue); }
+.sub-form input[data-sf="responsavel"] { width: 120px; }
+.sub-add { margin-top: 2px; width: 100%; max-width: 420px; border: 1px solid transparent; border-radius: 6px; padding: 3px 6px; margin-inline: -6px; font-size: 14px; background: transparent; color: var(--ink); }
+.sub-add::placeholder { color: var(--silver); }
+.row:not(:hover) .sub-add:not(:focus)::placeholder { color: transparent; }
+.sub-add:hover { border-color: var(--hairline); background: var(--paper); }
+.sub-add:focus { border-color: var(--blue); background: var(--paper); outline: none; }
+.drawer .subs .sub-add::placeholder { color: var(--silver); }
+.field .subs input { min-height: 32px; } .field .subs .sub-add { width: 100%; max-width: none; border: 1px solid var(--hairline); padding: 4px 8px; margin-inline: 0; }
+.field .subs .sub-form input[data-sf="texto"] { width: auto; } .field .subs .sub-form input[data-sf="responsavel"] { width: 120px; } .field .subs .sub-form input[type="date"] { width: auto; }
 /* Próximo passo editável direto na linha */
 .row .steps.editable { cursor: text; border-radius: 6px; margin-inline: -6px; padding: 2px 6px; transition: background .12s, box-shadow .12s; }
 .row .steps.editable:hover { background: var(--paper); box-shadow: inset 0 0 0 1px var(--hairline); }
@@ -690,7 +719,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (dV != null && dV > DIAS_MARCO) return { s: 'critico', why: `${qual} ${ven} há ${dV} dias` };
     if (dV != null && dV > 0) return { s: 'atrasado', why: `${qual} ${ven} há ${dV} dia${dV > 1 ? 's' : ''}` };
     if (p.horizonte !== 'depois') { // backlog é ideia: não cobra próximo passo nem tempo parado
-      if (!String(p.proximoPasso || '').trim()) return { s: 'atencao', why: 'sem próximo passo' };
+      if (!temPasso(p)) return { s: 'atencao', why: 'sem próximo passo' };
       if (p.acompanhar && dE > DIAS_PARADO) return { s: 'atencao', why: `${(ETAPAS[p.etapa] || p.etapa).toLowerCase()} há ${dE} dias` };
     }
     if (dV != null && dV >= -DIAS_MARCO) return { s: 'atencao', why: dV === 0 ? `${qual} vence hoje` : `${qual} vence em ${-dV} dia${dV < -1 ? 's' : ''}` };
@@ -701,7 +730,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   // Estacionado: pausado de propósito. Pauta esquecida fica amarela pelo semáforo (DIAS_PARADO), não some das prioridades
   const isParked = p => p.etapa === 'pausado';
   // Regra de entrada no "Agora": próximo passo, responsável e data da próxima entrega. Sem os três, a pauta não entra.
-  const agoraFaltas = p => [String(p.proximoPasso || '').trim() ? '' : 'próximo passo', String(p.responsavel || '').trim() ? '' : 'responsável', parseISO(p.marco) ? '' : 'data da próxima entrega'].filter(Boolean);
+  const agoraFaltas = p => [temPasso(p) ? '' : 'próximo passo', String(p.responsavel || '').trim() ? '' : 'responsável', parseISO(p.marco) ? '' : 'data da próxima entrega'].filter(Boolean);
   const agoraCompleto = p => !agoraFaltas(p).length;
   function podeEntrarAgora(p) { const f = agoraFaltas(p); if (!f.length) return true; showToast(`Para entrar em Agora falta: ${f.join(', ')}.`); return false; }
   function avisarWip(p) { const r = String(p.responsavel || '').trim(); if (!r) return; const n = Object.values(state.projects).filter(x => x.horizonte === 'agora' && x.etapa !== 'concluido' && !isParked(x) && String(x.responsavel || '').trim() === r).length; if (n > WIP_AGORA) showToast(`${r} fica com ${n} em Agora. O limite é ${WIP_AGORA}.`); }
@@ -715,10 +744,21 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   // ---------- Modelo ----------
   function blank(frente) {
     return { titulo: '', frente: frente || 'alpmi', tags: [], etapa: 'nao_iniciado', horizonte: 'proximo',
-      responsavel: fr(frente || 'alpmi').lider, proximoPasso: '', marco: '', prazo: '', aguardando: '', aguardandoDesde: '', etapaDesde: '', acompanhar: false, notas: '', meta: '', ordem: Date.now(),
+      responsavel: fr(frente || 'alpmi').lider, proximoPasso: '', marco: '', prazo: '', aguardando: '', aguardandoDesde: '', etapaDesde: '', acompanhar: false, notas: '', meta: '', subtarefas: [], ordem: Date.now(),
       atualizadoEm: new Date().toISOString(), concluidoEm: '' };
   }
-  const norm = (id, d) => Object.assign(blank(), d || {}, { id, tags: Array.isArray(d && d.tags) ? d.tags : [] });
+  const norm = (id, d) => migrarChecklist(Object.assign(blank(), d || {}, { id, tags: Array.isArray(d && d.tags) ? d.tags : [], subtarefas: Array.isArray(d && d.subtarefas) ? d.subtarefas.map(x => Object.assign({}, x)) : [] }));
+  // Subtarefas substituem o checklist do próximo passo: linhas "[ ]" / "[x]" viram subtarefas (id estável, para todos os navegadores migrarem igual)
+  function migrarChecklist(p) {
+    const ls = String(p.proximoPasso || '').split(/\r?\n/); const keep = []; let moved = false;
+    ls.forEach((l, i) => { const m = l.match(RE_CHECK); if (m && m[2].trim()) { const t = m[2].trim(); let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) | 0; p.subtarefas.push(Object.assign({ id: 'c' + i + '_' + (h >>> 0).toString(36), feito: m[1] !== ' ' }, subParse(t))); moved = true; } else if (!m) keep.push(l); else moved = true; });
+    if (moved) p.proximoPasso = keep.join('\n').replace(/^\s*\n|\n\s*$/g, '');
+    return p;
+  }
+  // "texto @Nome" no campo de nova subtarefa já define o responsável
+  function subParse(t) { const m = String(t).match(/^(.*?)\s+@([^@]+)$/); return m && m[1].trim() ? { texto: m[1].trim(), responsavel: m[2].trim(), data: '' } : { texto: String(t).trim(), responsavel: '', data: '' }; }
+  const subsAbertas = p => (p.subtarefas || []).filter(x => !x.feito);
+  const temPasso = p => !!String(p.proximoPasso || '').trim() || subsAbertas(p).length > 0;
   const allRaw = () => Object.values(state.projects).sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
   // Busca sem distinção de acentos e maiúsculas; filtro por responsável
   const fold = v => String(v == null ? '' : v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -727,7 +767,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (state.resp && fold(p.responsavel).trim() !== fold(state.resp).trim()) return false;
     if (state.tag && !(p.tags || []).some(t => fold(t).trim() === fold(state.tag).trim())) return false;
     const q = fold(state.q).trim(); if (!q) return true;
-    return [p.titulo, p.responsavel, p.aguardando, p.proximoPasso, p.notas, fr(p.frente).nome, fr(p.frente).curto].concat(p.tags || []).some(v => fold(v).includes(q));
+    return [p.titulo, p.responsavel, p.aguardando, p.proximoPasso, p.notas, fr(p.frente).nome, fr(p.frente).curto].concat(p.tags || [], (p.subtarefas || []).map(x => x.texto + ' ' + (x.responsavel || ''))).some(v => fold(v).includes(q));
   }
   const all = () => allRaw().filter(matches);
   const active = () => all().filter(p => p.etapa !== 'concluido');
@@ -761,13 +801,50 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const id = state.ui.inlineEdit; if (!id) return;
     const p = state.projects[id]; const changed = p && p.proximoPasso !== state.ui.inlineOrig;
     state.ui.inlineEdit = null;
+    if (p) { const n0 = p.subtarefas.length; migrarChecklist(p); if (p.subtarefas.length !== n0) saveTimers[id] = saveTimers[id] || 1; }
     const ae = document.activeElement; if (ae && ae.closest && ae.closest('.inline-edit')) ae.blur(); // senão o render() fica bloqueado pelo foco no campo
     if (cancel && changed) { p.proximoPasso = state.ui.inlineOrig; persist(p, true); }
     else if (changed && saveTimers[id]) { clearTimeout(saveTimers[id]); persist(p, true, true); } // grava já o que estava no aguardo
     else render();
     if (refocus) { const row = document.querySelector(`.row[data-open="${CSS.escape(id)}"]`); if (row) row.focus({ preventScroll: true }); }
   }
-  const checklist = p => { const c = parseSteps(p.proximoPasso).filter(x => x.kind === 'check'); return { n: c.length, d: c.filter(x => x.done).length }; };
+  const checklist = p => { const c = p.subtarefas || []; return { n: c.length, d: c.filter(x => x.feito).length }; };
+  // Próximo passo + subtarefas, no formato de passos (usado nos resumos de e-mail e na pauta enviada)
+  const subLabel = x => x.texto + [x.responsavel, x.data ? fmtDate(x.data) : ''].filter(Boolean).map(v => ' · ' + v).join('');
+  const allSteps = p => parseSteps(p.proximoPasso).concat((p.subtarefas || []).map(x => ({ kind: 'check', done: !!x.feito, text: subLabel(x) })));
+  // ---------- Subtarefas ----------
+  function subsHTML(p, interactive) {
+    const list = p.subtarefas || []; const pid = esc(p.id);
+    if (!interactive) return list.length ? `<span class="subs">${list.map(x => `<span class="sub-item${x.feito ? ' done' : ''}"><span class="box" aria-hidden="true"></span><span class="txt">${x.feito ? '<span class="sr-only">feito: </span>' : ''}${esc(x.texto)}</span>${subMetaHTML(x)}</span>`).join('')}</span>` : '';
+    const ed = state.ui.subEdit;
+    const items = list.map(x => {
+      if (ed && ed.pid === p.id && ed.sid === x.id) return `<span class="sub-form" data-sub-form="${pid}" data-sid="${esc(x.id)}"><input data-sf="texto" value="${esc(x.texto)}" aria-label="Subtarefa"><input data-sf="responsavel" value="${esc(x.responsavel || '')}" placeholder="Quem" aria-label="Responsável" list="subRespList"><input type="date" data-sf="data" value="${esc(x.data || '')}" aria-label="Data"><button type="button" class="mini" data-sub-ok>OK</button><datalist id="subRespList">${[...new Set(allRaw().flatMap(q => [q.responsavel].concat((q.subtarefas || []).map(z => z.responsavel))).map(n => String(n || '').trim()).filter(Boolean))].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist></span>`;
+      return `<span class="sub-item${x.feito ? ' done' : ''}" data-sub="${pid}" data-sid="${esc(x.id)}"><button type="button" class="box tick" data-sub-chk aria-pressed="${!!x.feito}" aria-label="${x.feito ? 'Desmarcar' : 'Marcar como feita'}: ${esc(x.texto)}"></button><span class="txt" data-sub-edit title="Clique para editar, definir responsável e data">${esc(x.texto)}</span>${subMetaHTML(x, true)}<button type="button" class="sub-rm" data-sub-rm aria-label="Remover subtarefa ${esc(x.texto)}" title="Remover">${I.x}</button></span>`;
+    }).join('');
+    return `<span class="subs" data-subs="${pid}">${items}<input class="sub-add" data-sub-add="${pid}" placeholder="+ Nova subtarefa (Enter; @nome define o responsável)" aria-label="Nova subtarefa em ${esc(p.titulo)}"></span>`;
+  }
+  function subMetaHTML(x, clickable) {
+    const late = !x.feito && x.data && parseISO(x.data) && parseISO(x.data) < today();
+    const bits = [x.responsavel ? `<span class="who">${esc(x.responsavel)}</span>` : '', x.data ? `<span class="dt${late ? ' late' : ''}">${fmtDate(x.data)}${late ? '<span class="sr-only">, atrasada</span>' : ''}</span>` : ''].join('');
+    return bits ? `<span class="sub-meta"${clickable ? ' data-sub-edit' : ''}>${bits}</span>` : '';
+  }
+  // Redesenha as listas de subtarefas da pauta (linha e gaveta) e devolve o foco ao mesmo lugar
+  function syncSubs(p, focusSel, inDrawer, noSave) {
+    if (noSave) render(); else persist(p, true);
+    document.querySelectorAll(`[data-subs="${CSS.escape(p.id)}"]`).forEach(el => { const tmp = document.createElement('span'); tmp.innerHTML = subsHTML(p, true); el.replaceWith(tmp.firstChild); });
+    if (focusSel) { const scope = inDrawer ? $('.drawer') : $('#content'); const el = scope && scope.querySelector(`[data-subs="${CSS.escape(p.id)}"] ${focusSel}`); if (el) el.focus({ preventScroll: true }); }
+  }
+  function endSubEdit(save) {
+    const ed = state.ui.subEdit; if (!ed) return; state.ui.subEdit = null;
+    const p = state.projects[ed.pid]; if (!p) { render(); return; }
+    const form = document.querySelector(`[data-sub-form="${CSS.escape(ed.pid)}"][data-sid="${CSS.escape(ed.sid)}"]`);
+    const inDrawer = !!(form && form.closest('.drawer'));
+    const x = (p.subtarefas || []).find(s => s.id === ed.sid);
+    let changed = false;
+    if (save && form && x) { const v = k => form.querySelector(`[data-sf="${k}"]`).value; const t = v('texto').trim(); if (t) { const nv = { texto: t, responsavel: v('responsavel').trim(), data: v('data') }; changed = Object.keys(nv).some(k => (x[k] || '') !== nv[k]); Object.assign(x, nv); } }
+    if (document.activeElement && form && form.contains(document.activeElement)) document.activeElement.blur();
+    syncSubs(p, `[data-sid="${CSS.escape(ed.sid)}"] [data-sub-chk]`, inDrawer, !changed);
+  }
   // Marcação leve dentro do texto: **negrito**, *itálico*, __sublinhado__
   const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/(^|[^*])\*([^*\n]+?)\*/g, '$1<i>$2</i>');
   const plain = t => String(t).replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1').replace(/(^|[^*])\*([^*\n]+?)\*/g, '$1$2');
@@ -858,7 +935,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     renderFilters(); if (state.loaded) renderTabCounts();
     const c = $('#content');
     const ae = document.activeElement;
-    if (ae && ae.dataset && (ae.dataset.meta || ae.dataset.mval != null || ae.dataset.mmeta != null || ae.dataset.mnivel != null || ae.dataset.mtxt != null || ae.dataset.nf != null || ae.dataset.inline != null || (ae.closest && ae.closest('.inline-edit'))) && c.contains(ae)) return; // digitando em avisos, férias, scorecard ou nota: não redesenha
+    if (ae && ae.dataset && (ae.dataset.meta || ae.dataset.mval != null || ae.dataset.mmeta != null || ae.dataset.mnivel != null || ae.dataset.mtxt != null || ae.dataset.nf != null || ae.dataset.inline != null || (ae.closest && ae.closest('.inline-edit, .sub-form')) || (ae.dataset.subAdd != null && ae.value)) && c.contains(ae)) return; // digitando em avisos, férias, scorecard ou nota: não redesenha
     c.setAttribute('aria-labelledby', 'tab-' + state.view);
     if (!state.loaded) { c.innerHTML = ''; return; }
     if (state.view === 'semana') c.innerHTML = viewSemana();
@@ -897,8 +974,8 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const canEdit = state.canWrite !== false;
     const editing = canEdit && state.ui.inlineEdit === p.id;
     const steps = editing ? inlineEditHTML(p) : canEdit ? stepsHTML(p.proximoPasso, p.id) : stepsHTML(p.proximoPasso);
-    const none = p.proximoPasso || editing ? '' : canEdit ? `<span class="none editable" data-inl="${esc(p.id)}" title="Clique para escrever o próximo passo">Próximo passo não definido</span>` : '<span class="none">Próximo passo não definido</span>';
-    const sub = hideWho ? '' : compact ? `<span class="sub"><span class="who">${esc(p.responsavel)}</span></span>` : `<span class="sub"><span class="who">${esc(p.responsavel)}</span>${marco}${none}</span>${steps}`;
+    const none = temPasso(p) || editing ? '' : canEdit ? `<span class="none editable" data-inl="${esc(p.id)}" title="Clique para escrever o próximo passo">Próximo passo não definido</span>` : '<span class="none">Próximo passo não definido</span>';
+    const sub = hideWho ? '' : compact ? `<span class="sub"><span class="who">${esc(p.responsavel)}</span></span>` : `<span class="sub"><span class="who">${esc(p.responsavel)}</span>${marco}${none}</span>${steps}${subsHTML(p, canEdit)}`;
     return `<div class="row${p.etapa === 'pausado' ? ' paused' : ''}" data-open="${esc(p.id)}" tabindex="0" aria-label="${esc(p.titulo || 'Sem título')}. Enter abre o projeto">
       <span class="grip" data-grip title="Arrastar para reordenar" aria-hidden="true">${I.grip}</span>
       <span class="dot ${saude}" aria-hidden="true"></span>
@@ -907,7 +984,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   }
   function inlineEditHTML(p) {
     const id = 'inl-' + p.id;
-    return `<span class="inline-edit" data-inline-wrap="${esc(p.id)}">${fmtBar(id, true)}<textarea id="${esc(id)}" data-inline="${esc(p.id)}" rows="${Math.min(12, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}" aria-label="Próximo passo de ${esc(p.titulo)}" placeholder="- [ ] tarefa&#10;- tópico">${esc(p.proximoPasso)}</textarea><span class="hint-line">Salva sozinho. Esc desfaz, Ctrl+Enter ou clicar fora fecha.</span></span>`;
+    return `<span class="inline-edit" data-inline-wrap="${esc(p.id)}">${fmtBar(id, false)}<textarea id="${esc(id)}" data-inline="${esc(p.id)}" rows="${Math.min(12, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}" aria-label="Próximo passo de ${esc(p.titulo)}" placeholder="- tópico de contexto">${esc(p.proximoPasso)}</textarea><span class="hint-line">Salva sozinho. Esc desfaz, Ctrl+Enter ou clicar fora fecha.</span></span>`;
   }
   function groupByFrente(list, compact, gray, sec) {
     return FRENTES.map(f => {
@@ -1143,6 +1220,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   const isBlank = p => p && !String(p.titulo || '').trim() && !String(p.proximoPasso || '').trim() && !String(p.notas || '').trim() && !(p.tags && p.tags.length);
   function closeDrawer() {
     const cur = state.selected && state.projects[state.selected];
+    if (cur && state.canWrite !== false) { const n0 = cur.subtarefas.length; migrarChecklist(cur); if (cur.subtarefas.length !== n0) persist(cur, true, true); }
     if (cur && isBlank(cur) && state.canWrite !== false) { state.selected = null; $('#drawerRoot').innerHTML = ''; document.body.classList.remove('has-drawer'); remove(cur); return; }
     state.selected = null; $('#drawerRoot').innerHTML = ''; document.body.classList.remove('has-drawer');
     const o = state.opener; state.opener = null;
@@ -1165,7 +1243,8 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
           <div class="field"><label>Horizonte</label>${seg('horizonte', HORIZ, p.horizonte, 'Horizonte')}<div class="meta-line">Agora = prioridades da semana · Próximo = Na fila · Depois = Backlog de ideias</div>${regra}</div>
           <div class="field"><label id="lbl-saude">Saúde (calculada)</label><div class="saude-line" id="saudeLine" aria-labelledby="lbl-saude">${saudeLineHTML(p)}</div>
             <label class="check-line"><input type="checkbox" id="f-acomp" data-f="acompanhar" ${p.acompanhar ? 'checked' : ''}><span>Acompanhar dias na etapa${p.acompanhar && p.etapaDesde ? `, contando desde ${new Date(p.etapaDesde).toLocaleDateString('pt-BR')}` : ' (conta a partir de hoje; alerta após ' + DIAS_PARADO + ' dias parado)'}</span></label></div>
-          <div class="field"><label for="f-next">Próximo passo</label>${fmtBar('f-next', true)}<textarea id="f-next" class="next" data-f="proximoPasso" rows="${Math.min(10, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}">${esc(p.proximoPasso)}</textarea></div>
+          <div class="field"><label for="f-next">Próximo passo</label>${fmtBar('f-next', false)}<textarea id="f-next" class="next" data-f="proximoPasso" rows="${Math.min(10, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}">${esc(p.proximoPasso)}</textarea></div>
+          <div class="field"><label>Subtarefas</label>${subsHTML(p, state.canWrite !== false)}</div>
           <div class="grid2">
             <div class="field"><label for="f-resp">Responsável</label><input id="f-resp" data-f="responsavel" value="${esc(p.responsavel)}"></div>
             <div class="field"><label for="f-marco">Data da próxima entrega</label><input type="date" id="f-marco" data-f="marco" value="${esc(p.marco)}"></div>
@@ -1235,6 +1314,17 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const cal = e.target.closest('[data-cal]'); if (cal) { const t = today(); const cur = state.ui.cronoMes || { y: t.getFullYear(), m: t.getMonth() }; const n = Number(cal.dataset.cal); state.ui.cronoMes = n === 0 ? null : { y: cur.y + Math.floor((cur.m + n) / 12), m: ((cur.m + n) % 12 + 12) % 12 }; render(); return; }
     // Próximo passo na própria linha: marcar checklist e editar sem abrir o projeto
     if (e.target.closest('.inline-edit')) return;
+    if (e.target.closest('.sub-add')) return;
+    const sf = e.target.closest('.sub-form'); if (sf) { if (e.target.closest('[data-sub-ok]')) endSubEdit(true); return; }
+    const si = e.target.closest('[data-sub]'); if (si) {
+      if (state.canWrite === false) return;
+      const p0 = state.projects[si.dataset.sub]; const x = p0 && (p0.subtarefas || []).find(s => s.id === si.dataset.sid); if (!x) return;
+      const inDrawer = !!si.closest('.drawer'); const sel = `[data-sid="${CSS.escape(x.id)}"]`;
+      if (e.target.closest('[data-sub-chk]')) { x.feito = !x.feito; x.feitoEm = x.feito ? new Date().toISOString() : ''; syncSubs(p0, sel + ' [data-sub-chk]', inDrawer); return; }
+      if (e.target.closest('[data-sub-rm]')) { const rmb = e.target.closest('[data-sub-rm]'); if (!rmb.dataset.arm) { rmb.dataset.arm = '1'; rmb.classList.add('arm'); rmb.textContent = 'Remover?'; return; } p0.subtarefas = p0.subtarefas.filter(s => s.id !== x.id); syncSubs(p0, '.sub-add', inDrawer); return; }
+      if (e.target.closest('[data-sub-edit]')) { if (window.getSelection && String(window.getSelection()).length) return; if (state.ui.subEdit) endSubEdit(true); state.ui.subEdit = { pid: p0.id, sid: x.id }; syncSubs(p0, sel + ' [data-sf="texto"]', inDrawer, true); return; }
+      return;
+    }
     const ck = e.target.closest('[data-chk]'); if (ck) { if (state.canWrite === false) return; const p0 = state.projects[ck.dataset.chk]; if (p0) { toggleStep(p0, Number(ck.dataset.si)); const again = document.querySelector(`[data-chk="${CSS.escape(ck.dataset.chk)}"][data-si="${ck.dataset.si}"]`); if (again) again.focus({ preventScroll: true }); } return; }
     const inl = e.target.closest('[data-inl]'); if (inl && state.canWrite !== false) { if (window.getSelection && String(window.getSelection()).length) return; const st = e.target.closest('[data-si]'); startInline(inl.dataset.inl, st ? Number(st.dataset.si) : null); return; }
     const open = e.target.closest('[data-open]'); if (open) { openDrawer(open.dataset.open); return; }
@@ -1374,6 +1464,19 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (e.key === 'Escape' && !$('#respMenu').hidden) { showResp(false); $('#respBtn').focus(); return; }
     if (e.key === 'Escape' && !$('#tagMenu').hidden) { showTag(false); $('#tagBtn').focus(); return; }
     if (e.key === 'Escape' && e.target.id === 'q') { state.q = ''; e.target.value = ''; state.ui.searchOpen = false; render(); $('#btnSearch').focus(); return; }
+    if (e.target.dataset && e.target.dataset.subAdd != null && e.key === 'Enter') {
+      e.preventDefault(); if (state.canWrite === false) return;
+      const p0 = state.projects[e.target.dataset.subAdd]; const t = e.target.value.trim(); if (!p0 || !t) return;
+      const inDrawer = !!e.target.closest('.drawer'); e.target.value = '';
+      p0.subtarefas = (p0.subtarefas || []).concat([Object.assign({ id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), feito: false, criadoEm: new Date().toISOString() }, subParse(t))]);
+      syncSubs(p0, '.sub-add', inDrawer); return;
+    }
+    if (e.target.dataset && e.target.dataset.subAdd != null && e.key === 'Escape') { e.target.value = ''; e.target.blur(); e.stopPropagation(); return; }
+    if (e.target.closest && e.target.closest('.sub-form')) {
+      if (e.key === 'Enter') { e.preventDefault(); endSubEdit(true); return; }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endSubEdit(false); return; }
+      return;
+    }
     if (e.target.dataset && e.target.dataset.inline != null) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endInline(true, true); return; }
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); endInline(false, true); return; }
@@ -1421,6 +1524,11 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const wrap = e.target && e.target.closest && e.target.closest('.inline-edit'); if (!wrap) return;
     // Com o botão do mouse pressionado, espera o clique terminar para não redesenhar o alvo no meio dele
     const close = () => setTimeout(() => { const ae = document.activeElement; if (state.ui.inlineEdit && !(ae && ae.closest && ae.closest('.inline-edit'))) endInline(false); }, 0);
+    if (pointerDown) document.addEventListener('pointerup', close, { once: true }); else close();
+  });
+  document.addEventListener('focusout', e => {
+    if (!(e.target && e.target.closest && e.target.closest('.sub-form'))) return;
+    const close = () => setTimeout(() => { const ae = document.activeElement; if (state.ui.subEdit && !(ae && ae.closest && ae.closest('.sub-form'))) endSubEdit(true); }, 0);
     if (pointerDown) document.addEventListener('pointerup', close, { once: true }); else close();
   });
   let pointerDown = false;
@@ -1549,7 +1657,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       items.forEach(p => {
         const meta = [p.responsavel ? 'resp. ' + p.responsavel : '', String(p.aguardando || '').trim() ? 'aguardando ' + p.aguardando.trim() : ''].filter(Boolean).join(', ');
         L.push(`• ${p.titulo}${meta ? ', ' + meta : ''}`);
-        parseSteps(p.proximoPasso).forEach(x => L.push(`    - ${plain(x.text)}${x.kind === 'check' && x.done ? ' - ok' : ''}`));
+        allSteps(p).forEach(x => L.push(`    - ${plain(x.text)}${x.kind === 'check' && x.done ? ' - ok' : ''}`));
         L.push('');
       });
     });
@@ -1572,7 +1680,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const C = { head: '#1f3864', ink: '#222222', body: '#444444', meta: '#666666' }; // cores do e-mail: o HTML copiado precisa delas inline
     const h2 = t => `<h2 style="${F}font-size:14pt;color:${C.head};margin:18px 0 6px">${esc(t)}</h2>`;
     const li = (inner, sub) => `<li style="${F}font-size:11pt;margin:0 0 6px">${inner}${sub || ''}</li>`;
-    const stepsList = p => { const st = parseSteps(p.proximoPasso); if (!st.length) return ''; return `<ul style="margin:4px 0 0 18px;padding:0">${st.map(x => `<li style="${F}font-size:11pt;color:${C.body};margin:0 0 2px;list-style:none">${x.kind === 'check' ? (x.done ? '&#9745; ' : '&#9744; ') : '&#8226; '}${inline(x.text)}</li>`).join('')}</ul>`; };
+    const stepsList = p => { const st = allSteps(p); if (!st.length) return ''; return `<ul style="margin:4px 0 0 18px;padding:0">${st.map(x => `<li style="${F}font-size:11pt;color:${C.body};margin:0 0 2px;list-style:none">${x.kind === 'check' ? (x.done ? '&#9745; ' : '&#9744; ') : '&#8226; '}${inline(x.text)}</li>`).join('')}</ul>`; };
     let h = `<div style="${F}color:${C.ink}"><h1 style="${F}font-size:16pt;color:${C.head};margin:0 0 2px">Weekly Review, ${esc(weekLabel())}</h1>`;
     h += `<p style="${F}font-size:10pt;color:${C.meta};margin:0 0 12px">Painel Semanal de Pautas</p>`;
     const avisos = (state.meta._avisos.itens || []).map(i => parseSteps(i.texto)).filter(x => x.length);
@@ -1609,7 +1717,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       items.forEach(p => {
         const meta = resumoMeta(p);
         L.push(`• ${p.titulo}${meta ? ', ' + meta : ''}`);
-        parseSteps(p.proximoPasso).forEach(x => L.push(`    ${x.kind === 'check' ? (x.done ? '☑' : '☐') : '-'} ${plain(x.text)}`));
+        allSteps(p).forEach(x => L.push(`    ${x.kind === 'check' ? (x.done ? '☑' : '☐') : '-'} ${plain(x.text)}`));
       });
       L.push('');
     });
