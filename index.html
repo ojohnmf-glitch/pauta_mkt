@@ -18,7 +18,7 @@
 /* Hallmark · answered F19 · running weights are 400, 600 and 700; 500 was removed from every control and label */
 /* Hallmark · answered F4 · Copiar resumo is a text action beside the one filled primary, Novo projeto */
 /* Hallmark · answered F7 · the seven selectors are form fields; one field recipe is the system, and buttons, chips and cards each differ from it */
-/* Hallmark · waive 39b · button.row opens a record and its height is the record's content, three to six lines · a list row is not a control strip */
+/* Hallmark · waive 39b · div.row opens a record (próximo passo e checklist editáveis na própria linha) and its height is the record's content, three to six lines · a list row is not a control strip */
 /* Things — gallery-quiet: canvas Mist, cartões Paper com raio 18px e sombra dupla, texto Ink/Fog, um único azul (Signal) para cada momento interativo. Nav flutua sem fundo; seções separadas por espaço, não por linhas. */
 :root {
   color-scheme: light;
@@ -390,6 +390,46 @@ section.block[data-sec="parked"] .row.paused { opacity: 1; }
 .ring .check { fill: none; stroke: var(--on-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ring .full { fill: var(--blue); }
 .row .chev { width: 14px; height: 14px; color: var(--silver); flex: none; }
+/* Subtarefas */
+.subs { display: flex; flex-direction: column; gap: 1px; margin-top: 2px; font-size: 15px; line-height: 1.5; color: var(--fog); }
+.sub-item { display: flex; align-items: flex-start; gap: 8px; border-radius: 6px; margin-inline: -6px; padding: 1px 6px; }
+.sub-item .box { flex: none; width: 15px; height: 15px; margin-top: 4px; border-radius: 3px; border: 1.5px solid var(--silver); display: grid; place-items: center; padding: 0; background: transparent; }
+.sub-item .box.tick { cursor: pointer; } .sub-item .box.tick:hover { border-color: var(--blue); }
+.sub-item.done .box { background: var(--blue); border-color: var(--blue); }
+.sub-item.done .box::after { content: ""; width: 4px; height: 7px; border: solid var(--on-accent); border-width: 0 1.5px 1.5px 0; transform: translateY(-1px) rotate(45deg); }
+.sub-item .txt { min-width: 0; overflow-wrap: anywhere; color: var(--ink); }
+.sub-item.done .txt { text-decoration: line-through; color: var(--fog); }
+.sub-item [data-sub-edit] { cursor: text; }
+.sub-meta { display: inline-flex; gap: 8px; flex: none; font-size: 13px; color: var(--ash); margin-top: 1px; }
+.sub-meta .dt.late { color: var(--crit-text); font-weight: 600; }
+.sub-item .sub-rm { flex: none; margin-left: auto; border: 0; background: transparent; color: var(--silver); padding: 2px 4px; border-radius: 4px; font-size: 12px; opacity: 0; display: inline-flex; align-items: center; }
+.sub-item .sub-rm svg { width: 12px; height: 12px; }
+.sub-item:hover .sub-rm, .sub-item .sub-rm:focus-visible, .sub-item .sub-rm.arm { opacity: 1; }
+.sub-item .sub-rm.arm { color: var(--crit-text); font-weight: 600; }
+.sub-item:hover { background: var(--paper); }
+.sub-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 2px 0; cursor: auto; }
+.sub-form input { border: 1px solid var(--field-edge); border-radius: 6px; padding: 4px 8px; font-size: 14px; background: var(--paper); color: var(--ink); min-height: 32px; }
+.sub-form input[data-sf="texto"] { flex: 1 1 220px; border-color: var(--blue); }
+.sub-form input[data-sf="responsavel"] { width: 120px; }
+.sub-add { margin-top: 2px; width: 100%; max-width: 420px; border: 1px solid transparent; border-radius: 6px; padding: 3px 6px; margin-inline: -6px; font-size: 14px; background: transparent; color: var(--ink); }
+.sub-add::placeholder { color: var(--silver); }
+.row:not(:hover) .sub-add:not(:focus)::placeholder { color: transparent; }
+.sub-add:hover { border-color: var(--hairline); background: var(--paper); }
+.sub-add:focus { border-color: var(--blue); background: var(--paper); outline: none; }
+.drawer .subs .sub-add::placeholder { color: var(--silver); }
+.field .subs input { min-height: 32px; } .field .subs .sub-add { width: 100%; max-width: none; border: 1px solid var(--hairline); padding: 4px 8px; margin-inline: 0; }
+.field .subs .sub-form input[data-sf="texto"] { width: auto; } .field .subs .sub-form input[data-sf="responsavel"] { width: 120px; } .field .subs .sub-form input[type="date"] { width: auto; }
+/* Próximo passo editável direto na linha */
+.row .steps.editable { cursor: text; border-radius: 6px; margin-inline: -6px; padding: 2px 6px; transition: background .12s, box-shadow .12s; }
+.row .steps.editable:hover { background: var(--paper); box-shadow: inset 0 0 0 1px var(--hairline); }
+.row .steps .box.tick { padding: 0; background: transparent; cursor: pointer; }
+.row .steps .step.done .box.tick { background: var(--blue); }
+.row .steps .box.tick:hover { border-color: var(--blue); }
+.row .none.editable { cursor: text; text-decoration: underline dotted; text-underline-offset: 3px; }
+.row .inline-edit { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; cursor: auto; }
+.row .inline-edit .fmt-bar button { width: 28px; height: 26px; font-size: 12px; }
+.row .inline-edit textarea { width: 100%; border: 1px solid var(--blue); border-radius: 6px; padding: 8px 10px; font-size: 15px; line-height: 1.5; background: var(--paper); color: var(--ink); resize: vertical; min-height: 72px; }
+.row .inline-edit .hint-line { font-size: 12px; color: var(--fog); }
 /* Arrastar para reordenar */
 .grip { width: 12px; height: 22px; color: var(--silver); cursor: grab; touch-action: none; display: grid; place-items: center; opacity: .5; border-radius: 4px; }
 .grip svg { width: 10px; height: 16px; fill: currentColor; }
@@ -639,7 +679,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   let collapsed = new Set(); try { collapsed = new Set(JSON.parse(localStorage.getItem('pautas.collapsed') || '[]')); } catch (x) {}
   const saveCollapsed = () => { try { localStorage.setItem('pautas.collapsed', JSON.stringify([...collapsed])); } catch (x) {} };
   const TG = '<button class="tg" type="button" aria-label="Recolher ou expandir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
-  const state = { projects: {}, metas: {}, notas: {}, meta: { _avisos: { itens: [] }, _tarefas: { texto: '' }, _ferias: { itens: [] }, _vitorias: { itens: [], arquivo: [] } }, ui: { vitForm: false, feriasEdit: null, avisosOpen: null, avisoForm: null, tarefasOpen: null, tarefasEdit: false, feriasForm: false, feriasFoto: null, searchOpen: false, notaDraft: null, moreOpen: false, cronoMes: null }, view: 'semana', selected: null, db: null, canWrite: null, loaded: false, opener: null, q: '', resp: '', tag: '' };
+  const state = { projects: {}, metas: {}, notas: {}, meta: { _avisos: { itens: [] }, _tarefas: { texto: '' }, _ferias: { itens: [] }, _vitorias: { itens: [], arquivo: [] } }, ui: { vitForm: false, feriasEdit: null, avisosOpen: null, avisoForm: null, tarefasOpen: null, tarefasEdit: false, feriasForm: false, feriasFoto: null, searchOpen: false, notaDraft: null, moreOpen: false, cronoMes: null, inlineEdit: null, inlineOrig: '' }, view: 'semana', selected: null, db: null, canWrite: null, loaded: false, opener: null, q: '', resp: '', tag: '' };
   const $ = (s, el) => (el || document).querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fr = id => FRENTES.find(f => f.id === id) || FRENTES[0];
@@ -679,7 +719,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (dV != null && dV > DIAS_MARCO) return { s: 'critico', why: `${qual} ${ven} há ${dV} dias` };
     if (dV != null && dV > 0) return { s: 'atrasado', why: `${qual} ${ven} há ${dV} dia${dV > 1 ? 's' : ''}` };
     if (p.horizonte !== 'depois') { // backlog é ideia: não cobra próximo passo nem tempo parado
-      if (!String(p.proximoPasso || '').trim()) return { s: 'atencao', why: 'sem próximo passo' };
+      if (!temPasso(p)) return { s: 'atencao', why: 'sem próximo passo' };
       if (p.acompanhar && dE > DIAS_PARADO) return { s: 'atencao', why: `${(ETAPAS[p.etapa] || p.etapa).toLowerCase()} há ${dE} dias` };
     }
     if (dV != null && dV >= -DIAS_MARCO) return { s: 'atencao', why: dV === 0 ? `${qual} vence hoje` : `${qual} vence em ${-dV} dia${dV < -1 ? 's' : ''}` };
@@ -690,7 +730,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   // Estacionado: pausado de propósito. Pauta esquecida fica amarela pelo semáforo (DIAS_PARADO), não some das prioridades
   const isParked = p => p.etapa === 'pausado';
   // Regra de entrada no "Agora": próximo passo, responsável e data da próxima entrega. Sem os três, a pauta não entra.
-  const agoraFaltas = p => [String(p.proximoPasso || '').trim() ? '' : 'próximo passo', String(p.responsavel || '').trim() ? '' : 'responsável', parseISO(p.marco) ? '' : 'data da próxima entrega'].filter(Boolean);
+  const agoraFaltas = p => [temPasso(p) ? '' : 'próximo passo', String(p.responsavel || '').trim() ? '' : 'responsável', parseISO(p.marco) ? '' : 'data da próxima entrega'].filter(Boolean);
   const agoraCompleto = p => !agoraFaltas(p).length;
   function podeEntrarAgora(p) { const f = agoraFaltas(p); if (!f.length) return true; showToast(`Para entrar em Agora falta: ${f.join(', ')}.`); return false; }
   function avisarWip(p) { const r = String(p.responsavel || '').trim(); if (!r) return; const n = Object.values(state.projects).filter(x => x.horizonte === 'agora' && x.etapa !== 'concluido' && !isParked(x) && String(x.responsavel || '').trim() === r).length; if (n > WIP_AGORA) showToast(`${r} fica com ${n} em Agora. O limite é ${WIP_AGORA}.`); }
@@ -704,10 +744,21 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   // ---------- Modelo ----------
   function blank(frente) {
     return { titulo: '', frente: frente || 'alpmi', tags: [], etapa: 'nao_iniciado', horizonte: 'proximo',
-      responsavel: fr(frente || 'alpmi').lider, proximoPasso: '', marco: '', prazo: '', aguardando: '', aguardandoDesde: '', etapaDesde: '', acompanhar: false, notas: '', meta: '', ordem: Date.now(),
+      responsavel: fr(frente || 'alpmi').lider, proximoPasso: '', marco: '', prazo: '', aguardando: '', aguardandoDesde: '', etapaDesde: '', acompanhar: false, notas: '', meta: '', subtarefas: [], ordem: Date.now(),
       atualizadoEm: new Date().toISOString(), concluidoEm: '' };
   }
-  const norm = (id, d) => Object.assign(blank(), d || {}, { id, tags: Array.isArray(d && d.tags) ? d.tags : [] });
+  const norm = (id, d) => migrarChecklist(Object.assign(blank(), d || {}, { id, tags: Array.isArray(d && d.tags) ? d.tags : [], subtarefas: Array.isArray(d && d.subtarefas) ? d.subtarefas.map(x => Object.assign({}, x)) : [] }));
+  // Subtarefas substituem o checklist do próximo passo: linhas "[ ]" / "[x]" viram subtarefas (id estável, para todos os navegadores migrarem igual)
+  function migrarChecklist(p) {
+    const ls = String(p.proximoPasso || '').split(/\r?\n/); const keep = []; let moved = false;
+    ls.forEach((l, i) => { const m = l.match(RE_CHECK); if (m && m[2].trim()) { const t = m[2].trim(); let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) | 0; p.subtarefas.push(Object.assign({ id: 'c' + i + '_' + (h >>> 0).toString(36), feito: m[1] !== ' ' }, subParse(t))); moved = true; } else if (!m) keep.push(l); else moved = true; });
+    if (moved) p.proximoPasso = keep.join('\n').replace(/^\s*\n|\n\s*$/g, '');
+    return p;
+  }
+  // "texto @Nome" no campo de nova subtarefa já define o responsável
+  function subParse(t) { const m = String(t).match(/^(.*?)\s+@([^@]+)$/); return m && m[1].trim() ? { texto: m[1].trim(), responsavel: m[2].trim(), data: '' } : { texto: String(t).trim(), responsavel: '', data: '' }; }
+  const subsAbertas = p => (p.subtarefas || []).filter(x => !x.feito);
+  const temPasso = p => !!String(p.proximoPasso || '').trim() || subsAbertas(p).length > 0;
   const allRaw = () => Object.values(state.projects).sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
   // Busca sem distinção de acentos e maiúsculas; filtro por responsável
   const fold = v => String(v == null ? '' : v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -716,7 +767,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (state.resp && fold(p.responsavel).trim() !== fold(state.resp).trim()) return false;
     if (state.tag && !(p.tags || []).some(t => fold(t).trim() === fold(state.tag).trim())) return false;
     const q = fold(state.q).trim(); if (!q) return true;
-    return [p.titulo, p.responsavel, p.aguardando, p.proximoPasso, p.notas, fr(p.frente).nome, fr(p.frente).curto].concat(p.tags || []).some(v => fold(v).includes(q));
+    return [p.titulo, p.responsavel, p.aguardando, p.proximoPasso, p.notas, fr(p.frente).nome, fr(p.frente).curto].concat(p.tags || [], (p.subtarefas || []).map(x => x.texto + ' ' + (x.responsavel || ''))).some(v => fold(v).includes(q));
   }
   const all = () => allRaw().filter(matches);
   const active = () => all().filter(p => p.etapa !== 'concluido');
@@ -730,14 +781,78 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       return { kind: 'text', text: l.trim() };
     });
   }
-  const checklist = p => { const c = parseSteps(p.proximoPasso).filter(x => x.kind === 'check'); return { n: c.length, d: c.filter(x => x.done).length }; };
+  // Índice do passo (linhas não vazias) -> índice da linha no texto bruto
+  const stepLine = (txt, si) => { const ls = String(txt || '').split(/\r?\n/); let k = -1; for (let i = 0; i < ls.length; i++) { if (ls[i].trim()) k++; if (k === si) return i; } return -1; };
+  function toggleStep(p, si) {
+    const ls = String(p.proximoPasso || '').split(/\r?\n/); const i = stepLine(p.proximoPasso, si); if (i < 0) return;
+    ls[i] = ls[i].replace(/\[( |x|X)\]/, (m, c) => c === ' ' ? '[x]' : '[ ]');
+    p.proximoPasso = ls.join('\n'); persist(p, true);
+  }
+  function startInline(id, si) {
+    const p = state.projects[id]; if (!p || state.canWrite === false) return;
+    state.ui.inlineEdit = id; state.ui.inlineOrig = p.proximoPasso || ''; render();
+    const ta = document.getElementById('inl-' + id); if (!ta) return;
+    ta.focus();
+    let pos = ta.value.length;
+    if (si != null) { const ls = ta.value.split('\n'); const li = stepLine(ta.value, si); if (li >= 0) pos = ls.slice(0, li + 1).join('\n').length; }
+    ta.setSelectionRange(pos, pos);
+  }
+  function endInline(cancel, refocus) {
+    const id = state.ui.inlineEdit; if (!id) return;
+    const p = state.projects[id]; const changed = p && p.proximoPasso !== state.ui.inlineOrig;
+    state.ui.inlineEdit = null;
+    if (p) { const n0 = p.subtarefas.length; migrarChecklist(p); if (p.subtarefas.length !== n0) saveTimers[id] = saveTimers[id] || 1; }
+    const ae = document.activeElement; if (ae && ae.closest && ae.closest('.inline-edit')) ae.blur(); // senão o render() fica bloqueado pelo foco no campo
+    if (cancel && changed) { p.proximoPasso = state.ui.inlineOrig; persist(p, true); }
+    else if (changed && saveTimers[id]) { clearTimeout(saveTimers[id]); persist(p, true, true); } // grava já o que estava no aguardo
+    else render();
+    if (refocus) { const row = document.querySelector(`.row[data-open="${CSS.escape(id)}"]`); if (row) row.focus({ preventScroll: true }); }
+  }
+  const checklist = p => { const c = p.subtarefas || []; return { n: c.length, d: c.filter(x => x.feito).length }; };
+  // Próximo passo + subtarefas, no formato de passos (usado nos resumos de e-mail e na pauta enviada)
+  const subLabel = x => x.texto + [x.responsavel, x.data ? fmtDate(x.data) : ''].filter(Boolean).map(v => ' · ' + v).join('');
+  const allSteps = p => parseSteps(p.proximoPasso).concat((p.subtarefas || []).map(x => ({ kind: 'check', done: !!x.feito, text: subLabel(x) })));
+  // ---------- Subtarefas ----------
+  function subsHTML(p, interactive) {
+    const list = p.subtarefas || []; const pid = esc(p.id);
+    if (!interactive) return list.length ? `<span class="subs">${list.map(x => `<span class="sub-item${x.feito ? ' done' : ''}"><span class="box" aria-hidden="true"></span><span class="txt">${x.feito ? '<span class="sr-only">feito: </span>' : ''}${esc(x.texto)}</span>${subMetaHTML(x)}</span>`).join('')}</span>` : '';
+    const ed = state.ui.subEdit;
+    const items = list.map(x => {
+      if (ed && ed.pid === p.id && ed.sid === x.id) return `<span class="sub-form" data-sub-form="${pid}" data-sid="${esc(x.id)}"><input data-sf="texto" value="${esc(x.texto)}" aria-label="Subtarefa"><input data-sf="responsavel" value="${esc(x.responsavel || '')}" placeholder="Quem" aria-label="Responsável" list="subRespList"><input type="date" data-sf="data" value="${esc(x.data || '')}" aria-label="Data"><button type="button" class="mini" data-sub-ok>OK</button><datalist id="subRespList">${[...new Set(allRaw().flatMap(q => [q.responsavel].concat((q.subtarefas || []).map(z => z.responsavel))).map(n => String(n || '').trim()).filter(Boolean))].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist></span>`;
+      return `<span class="sub-item${x.feito ? ' done' : ''}" data-sub="${pid}" data-sid="${esc(x.id)}"><button type="button" class="box tick" data-sub-chk aria-pressed="${!!x.feito}" aria-label="${x.feito ? 'Desmarcar' : 'Marcar como feita'}: ${esc(x.texto)}"></button><span class="txt" data-sub-edit title="Clique para editar, definir responsável e data">${esc(x.texto)}</span>${subMetaHTML(x, true)}<button type="button" class="sub-rm" data-sub-rm aria-label="Remover subtarefa ${esc(x.texto)}" title="Remover">${I.x}</button></span>`;
+    }).join('');
+    return `<span class="subs" data-subs="${pid}">${items}<input class="sub-add" data-sub-add="${pid}" placeholder="+ Nova subtarefa (Enter; @nome define o responsável)" aria-label="Nova subtarefa em ${esc(p.titulo)}"></span>`;
+  }
+  function subMetaHTML(x, clickable) {
+    const late = !x.feito && x.data && parseISO(x.data) && parseISO(x.data) < today();
+    const bits = [x.responsavel ? `<span class="who">${esc(x.responsavel)}</span>` : '', x.data ? `<span class="dt${late ? ' late' : ''}">${fmtDate(x.data)}${late ? '<span class="sr-only">, atrasada</span>' : ''}</span>` : ''].join('');
+    return bits ? `<span class="sub-meta"${clickable ? ' data-sub-edit' : ''}>${bits}</span>` : '';
+  }
+  // Redesenha as listas de subtarefas da pauta (linha e gaveta) e devolve o foco ao mesmo lugar
+  function syncSubs(p, focusSel, inDrawer, noSave) {
+    if (noSave) render(); else persist(p, true);
+    document.querySelectorAll(`[data-subs="${CSS.escape(p.id)}"]`).forEach(el => { const tmp = document.createElement('span'); tmp.innerHTML = subsHTML(p, true); el.replaceWith(tmp.firstChild); });
+    if (focusSel) { const scope = inDrawer ? $('.drawer') : $('#content'); const el = scope && scope.querySelector(`[data-subs="${CSS.escape(p.id)}"] ${focusSel}`); if (el) el.focus({ preventScroll: true }); }
+  }
+  function endSubEdit(save) {
+    const ed = state.ui.subEdit; if (!ed) return; state.ui.subEdit = null;
+    const p = state.projects[ed.pid]; if (!p) { render(); return; }
+    const form = document.querySelector(`[data-sub-form="${CSS.escape(ed.pid)}"][data-sid="${CSS.escape(ed.sid)}"]`);
+    const inDrawer = !!(form && form.closest('.drawer'));
+    const x = (p.subtarefas || []).find(s => s.id === ed.sid);
+    let changed = false;
+    if (save && form && x) { const v = k => form.querySelector(`[data-sf="${k}"]`).value; const t = v('texto').trim(); if (t) { const nv = { texto: t, responsavel: v('responsavel').trim(), data: v('data') }; changed = Object.keys(nv).some(k => (x[k] || '') !== nv[k]); Object.assign(x, nv); } }
+    if (document.activeElement && form && form.contains(document.activeElement)) document.activeElement.blur();
+    syncSubs(p, `[data-sid="${CSS.escape(ed.sid)}"] [data-sub-chk]`, inDrawer, !changed);
+  }
   // Marcação leve dentro do texto: **negrito**, *itálico*, __sublinhado__
   const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/(^|[^*])\*([^*\n]+?)\*/g, '$1<i>$2</i>');
   const plain = t => String(t).replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1').replace(/(^|[^*])\*([^*\n]+?)\*/g, '$1$2');
   const CHECK_BTN = '<button type="button" data-fmt="check" aria-label="Checklist" title="Checklist"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="6" height="6" rx="1.2"/><path d="M4.5 8l1.5 1.5L8.5 6.5M12 8h9M12 16h9"/><rect x="3" y="13" width="6" height="6" rx="1.2"/></svg></button>';
   const fmtBar = (id, withCheck) => `<div class="fmt-bar" role="toolbar" aria-label="Formatação" data-for="${id}"><button type="button" data-fmt="b" aria-label="Negrito" title="Negrito"><b>B</b></button><button type="button" data-fmt="i" aria-label="Itálico" title="Itálico"><i>I</i></button><button type="button" data-fmt="u" aria-label="Sublinhado" title="Sublinhado"><u>U</u></button><span class="sep" aria-hidden="true"></span><button type="button" data-fmt="ul" aria-label="Tópico" title="Tópico"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg></button>${withCheck ? CHECK_BTN : ''}</div>`;
-  function stepsHTML(txt) {
+  function stepsHTML(txt, pid) {
     const st = parseSteps(txt); if (!st.length) return '';
+    if (pid) return `<span class="steps editable" data-inl="${esc(pid)}" title="Clique para editar">${st.map((x, i) => x.kind === 'check' ? `<span class="step ${x.done ? 'done' : ''}" data-si="${i}"><button type="button" class="box tick" data-chk="${esc(pid)}" data-si="${i}" aria-pressed="${x.done}" aria-label="${x.done ? 'Desmarcar' : 'Marcar como feito'}: ${esc(plain(x.text))}"></button><span class="txt">${inline(x.text)}</span></span>` : `<span class="step" data-si="${i}">${x.kind === 'bullet' ? '<span class="bul" aria-hidden="true"></span>' : ''}<span class="txt">${inline(x.text)}</span></span>`).join('')}</span>`;
     return `<span class="steps">${st.map(x => x.kind === 'check' ? `<span class="step ${x.done ? 'done' : ''}"><span class="box" aria-hidden="true"></span><span class="txt">${x.done ? '<span class="sr-only">feito: </span>' : ''}${inline(x.text)}</span></span>` : x.kind === 'bullet' ? `<span class="step"><span class="bul" aria-hidden="true"></span><span class="txt">${inline(x.text)}</span></span>` : `<span class="step"><span class="txt">${inline(x.text)}</span></span>`).join('')}</span>`;
   }
   function ringHTML(p) {
@@ -820,7 +935,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     renderFilters(); if (state.loaded) renderTabCounts();
     const c = $('#content');
     const ae = document.activeElement;
-    if (ae && ae.dataset && (ae.dataset.meta || ae.dataset.mval != null || ae.dataset.mmeta != null || ae.dataset.mnivel != null || ae.dataset.mtxt != null || ae.dataset.nf != null) && c.contains(ae)) return; // digitando em avisos, férias, scorecard ou nota: não redesenha
+    if (ae && ae.dataset && (ae.dataset.meta || ae.dataset.mval != null || ae.dataset.mmeta != null || ae.dataset.mnivel != null || ae.dataset.mtxt != null || ae.dataset.nf != null || ae.dataset.inline != null || (ae.closest && ae.closest('.inline-edit, .sub-form')) || (ae.dataset.subAdd != null && ae.value)) && c.contains(ae)) return; // digitando em avisos, férias, scorecard ou nota: não redesenha
     c.setAttribute('aria-labelledby', 'tab-' + state.view);
     if (!state.loaded) { c.innerHTML = ''; return; }
     if (state.view === 'semana') c.innerHTML = viewSemana();
@@ -856,12 +971,20 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const since = p.acompanhar && p.etapa !== 'concluido' && !(compact && dE === 0) ? `<span class="since">${ETAPAS[p.etapa] || esc(p.etapa)} ${dE === 0 ? 'desde hoje' : `há ${dE} dia${dE === 1 ? '' : 's'}`}</span>` : '';
     const wait = dA != null && p.etapa !== 'concluido' ? `<span class="wait ${dA > DIAS_PARADO ? 'crit' : ''}">aguardando ${esc(p.aguardando.trim())}</span>` : '';
     const due = `<span class="due ${dc}">${p.prazo && state.view === 'crono' ? `<span><span class="sr-only">Prazo </span>${fmtDate(p.prazo)}${dc === 'late' ? ', atrasado' : dc === 'soon' ? '<span class="sr-only">, vence esta semana</span>' : ''}</span>` : ''}${since}${wait}</span>`;
-    const sub = hideWho ? '' : compact ? `<span class="sub"><span class="who">${esc(p.responsavel)}</span></span>` : `<span class="sub"><span class="who">${esc(p.responsavel)}</span>${marco}${p.proximoPasso ? '' : '<span class="none">Próximo passo não definido</span>'}</span>${stepsHTML(p.proximoPasso)}`;
-    return `<button class="row${p.etapa === 'pausado' ? ' paused' : ''}" data-open="${esc(p.id)}" type="button">
+    const canEdit = state.canWrite !== false;
+    const editing = canEdit && state.ui.inlineEdit === p.id;
+    const steps = editing ? inlineEditHTML(p) : canEdit ? stepsHTML(p.proximoPasso, p.id) : stepsHTML(p.proximoPasso);
+    const none = temPasso(p) || editing ? '' : canEdit ? `<span class="none editable" data-inl="${esc(p.id)}" title="Clique para escrever o próximo passo">Próximo passo não definido</span>` : '<span class="none">Próximo passo não definido</span>';
+    const sub = hideWho ? '' : compact ? `<span class="sub"><span class="who">${esc(p.responsavel)}</span></span>` : `<span class="sub"><span class="who">${esc(p.responsavel)}</span>${marco}${none}</span>${steps}${subsHTML(p, canEdit)}`;
+    return `<div class="row${p.etapa === 'pausado' ? ' paused' : ''}" data-open="${esc(p.id)}" tabindex="0" aria-label="${esc(p.titulo || 'Sem título')}. Enter abre o projeto">
       <span class="grip" data-grip title="Arrastar para reordenar" aria-hidden="true">${I.grip}</span>
       <span class="dot ${saude}" aria-hidden="true"></span>
       <span class="main"><span class="title"><span class="sr-only">${SAUDE[saude]}${sd.why ? ', ' + esc(sd.why) : ''}: </span>${esc(p.titulo) || '<em>Sem título</em>'} ${chips}${inc}</span>${sub}</span>
-      ${due}${ringHTML(p)}${I.chev}</button>`;
+      ${due}${ringHTML(p)}${I.chev}</div>`;
+  }
+  function inlineEditHTML(p) {
+    const id = 'inl-' + p.id;
+    return `<span class="inline-edit" data-inline-wrap="${esc(p.id)}">${fmtBar(id, false)}<textarea id="${esc(id)}" data-inline="${esc(p.id)}" rows="${Math.min(12, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}" aria-label="Próximo passo de ${esc(p.titulo)}" placeholder="- tópico de contexto">${esc(p.proximoPasso)}</textarea><span class="hint-line">Salva sozinho. Esc desfaz, Ctrl+Enter ou clicar fora fecha.</span></span>`;
   }
   function groupByFrente(list, compact, gray, sec) {
     return FRENTES.map(f => {
@@ -1095,8 +1218,11 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   // ---------- Gaveta de edição ----------
   function openDrawer(id) { state.selected = id; state.ui.moreOpen = false; state.ui.agoraPendente = null; state.opener = document.activeElement; document.body.classList.add('has-drawer'); renderDrawer(state.projects[id], false); }
   const isBlank = p => p && !String(p.titulo || '').trim() && !String(p.proximoPasso || '').trim() && !String(p.notas || '').trim() && !(p.tags && p.tags.length);
+  // Projeto novo abre enxuto (nome, responsável, frente, próximo passo e subtarefas); o resto fica em "Mais detalhes"
+  const temDetalhes = p => p.horizonte !== 'proximo' || !!(p.marco || p.prazo || String(p.aguardando || '').trim() || p.tags.length || p.meta || String(p.notas || '').trim() || p.acompanhar) || p.etapa !== 'nao_iniciado';
   function closeDrawer() {
     const cur = state.selected && state.projects[state.selected];
+    if (cur && state.canWrite !== false) { const n0 = cur.subtarefas.length; migrarChecklist(cur); if (cur.subtarefas.length !== n0) persist(cur, true, true); }
     if (cur && isBlank(cur) && state.canWrite !== false) { state.selected = null; $('#drawerRoot').innerHTML = ''; document.body.classList.remove('has-drawer'); remove(cur); return; }
     state.selected = null; $('#drawerRoot').innerHTML = ''; document.body.classList.remove('has-drawer');
     const o = state.opener; state.opener = null;
@@ -1116,25 +1242,26 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
         <div class="drawer-body">
           <h2 class="sr-only" id="drawerTitle">${p.titulo ? 'Editar ' + esc(p.titulo) : 'Novo projeto'}</h2>
           <div class="field"><input class="big" id="f-titulo" data-f="titulo" value="${esc(p.titulo)}" placeholder="Nome do projeto" aria-label="Nome do projeto"></div>
-          <div class="field"><label>Horizonte</label>${seg('horizonte', HORIZ, p.horizonte, 'Horizonte')}<div class="meta-line">Agora = prioridades da semana · Próximo = Na fila · Depois = Backlog de ideias</div>${regra}</div>
-          <div class="field"><label id="lbl-saude">Saúde (calculada)</label><div class="saude-line" id="saudeLine" aria-labelledby="lbl-saude">${saudeLineHTML(p)}</div>
-            <label class="check-line"><input type="checkbox" id="f-acomp" data-f="acompanhar" ${p.acompanhar ? 'checked' : ''}><span>Acompanhar dias na etapa${p.acompanhar && p.etapaDesde ? `, contando desde ${new Date(p.etapaDesde).toLocaleDateString('pt-BR')}` : ' (conta a partir de hoje; alerta após ' + DIAS_PARADO + ' dias parado)'}</span></label></div>
-          <div class="field"><label for="f-next">Próximo passo</label>${fmtBar('f-next', true)}<textarea id="f-next" class="next" data-f="proximoPasso" rows="${Math.min(10, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}">${esc(p.proximoPasso)}</textarea></div>
           <div class="grid2">
             <div class="field"><label for="f-resp">Responsável</label><input id="f-resp" data-f="responsavel" value="${esc(p.responsavel)}"></div>
-            <div class="field"><label for="f-marco">Data da próxima entrega</label><input type="date" id="f-marco" data-f="marco" value="${esc(p.marco)}"></div>
+  <div class="field"><label for="f-frente">Frente</label><select id="f-frente" data-f="frente">${FRENTES.map(x => `<option value="${x.id}" ${x.id === p.frente ? 'selected' : ''}>${x.nome}</option>`).join('')}</select></div>
           </div>
+          <div class="field"><label for="f-next">Próximo passo</label>${fmtBar('f-next', false)}<textarea id="f-next" class="next" data-f="proximoPasso" rows="${Math.min(10, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}">${esc(p.proximoPasso)}</textarea></div>
+          <div class="field"><label>Subtarefas</label>${subsHTML(p, state.canWrite !== false)}</div>
+          <div class="field more ${state.ui.moreOpen || temDetalhes(p) ? '' : 'collapsed'}" id="moreField"><button class="btn reveal" type="button" id="moreToggle">${I.plus}<span>Mais detalhes: horizonte, datas, etapa…</span></button><div class="more-body">
+          <div class="field"><label>Horizonte</label>${seg('horizonte', HORIZ, p.horizonte, 'Horizonte')}<div class="meta-line">Agora = prioridades da semana · Próximo = Na fila · Depois = Backlog de ideias</div>${regra}</div>
           <div class="grid2">
+            <div class="field"><label for="f-marco">Data da próxima entrega</label><input type="date" id="f-marco" data-f="marco" value="${esc(p.marco)}"></div>
             <div class="field"><label for="f-prazo">Prazo final</label><input type="date" id="f-prazo" data-f="prazo" value="${esc(p.prazo)}"></div>
-            <div class="field"><label for="f-aguard">Aguardando quem</label><input id="f-aguard" data-f="aguardando" value="${esc(p.aguardando)}" placeholder="John, agência, comercial, P&amp;D, cliente" list="aguardList"><datalist id="aguardList">${[...new Set(allRaw().map(x => String(x.aguardando || '').trim()).concat(allRaw().map(x => String(x.responsavel || '').trim())).filter(Boolean))].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
           </div>
-          <div class="field"><label for="f-frente">Frente</label><select id="f-frente" data-f="frente">${FRENTES.map(x => `<option value="${x.id}" ${x.id === p.frente ? 'selected' : ''}>${x.nome}</option>`).join('')}</select></div>
-          <div class="field more ${state.ui.moreOpen || p.tags.length || p.meta ? '' : 'collapsed'}" id="moreField"><button class="btn reveal" type="button" id="moreToggle">${I.plus}<span>Mais detalhes: etapa, tags e meta</span></button><div class="more-body">
+            <div class="field"><label for="f-aguard">Aguardando quem</label><input id="f-aguard" data-f="aguardando" value="${esc(p.aguardando)}" placeholder="John, agência, comercial, P&amp;D, cliente" list="aguardList"><datalist id="aguardList">${[...new Set(allRaw().map(x => String(x.aguardando || '').trim()).concat(allRaw().map(x => String(x.responsavel || '').trim())).filter(Boolean))].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
+          <div class="field"><label id="lbl-saude">Saúde (calculada)</label><div class="saude-line" id="saudeLine" aria-labelledby="lbl-saude">${saudeLineHTML(p)}</div>
+            <label class="check-line"><input type="checkbox" id="f-acomp" data-f="acompanhar" ${p.acompanhar ? 'checked' : ''}><span>Acompanhar dias na etapa${p.acompanhar && p.etapaDesde ? `, contando desde ${new Date(p.etapaDesde).toLocaleDateString('pt-BR')}` : ' (conta a partir de hoje; alerta após ' + DIAS_PARADO + ' dias parado)'}</span></label></div>
           <div class="field"><label for="f-etapa">Etapa</label><select id="f-etapa" data-f="etapa">${Object.keys(ETAPAS).map(k => `<option value="${k}" ${k === p.etapa ? 'selected' : ''}>${ETAPAS[k]}</option>`).join('')}</select></div>
           <div class="field"><label for="f-tags">Tags</label><input id="f-tags" data-f="tags" value="${esc(p.tags.join(', '))}" placeholder="Bordon, Exeter (separadas por vírgula)"></div>
           <div class="field"><label for="f-meta">Meta que este projeto move</label><select id="f-meta" data-f="meta"><option value="">Nenhuma</option>${METAS_GRUPOS.map(g => { const ms = metasAll().filter(m => m.grupo === g.id); return ms.length ? `<optgroup label="${esc(g.nome)}">${ms.map(m => `<option value="${esc(m.id)}" ${m.id === p.meta ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></div>
-          </div></div>
           <div class="field ${p.notas ? '' : 'collapsed'}" id="notasField"><label for="f-notas">Comentários adicionais</label><button class="btn reveal" type="button" id="notasToggle">${I.plus}<span>Adicionar comentários</span></button><textarea id="f-notas" data-f="notas" placeholder="Contexto, decisões, riscos">${esc(p.notas)}</textarea></div>
+          </div></div>
           <div class="meta-line">Atualizado ${p.atualizadoEm ? new Date(p.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'}${p.concluidoEm ? ', concluído ' + new Date(p.concluidoEm).toLocaleDateString('pt-BR') : ''}</div>
         </div>
         <div class="drawer-foot"><span class="savestate" id="saveState" role="status" aria-live="polite">${state.canWrite === false ? 'Somente leitura' : 'Salvo automaticamente'}</span>
@@ -1187,6 +1314,21 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     }
     const nx = e.target.closest('#notaExcluir'); if (nx) { const d = state.ui.notaDraft; if (!d || !d.id || state.canWrite === false) return; if (nx.dataset.arm) { removeNota(d.id); } else { nx.dataset.arm = '1'; nx.querySelector('span').textContent = 'Confirmar exclusão'; } return; }
     const cal = e.target.closest('[data-cal]'); if (cal) { const t = today(); const cur = state.ui.cronoMes || { y: t.getFullYear(), m: t.getMonth() }; const n = Number(cal.dataset.cal); state.ui.cronoMes = n === 0 ? null : { y: cur.y + Math.floor((cur.m + n) / 12), m: ((cur.m + n) % 12 + 12) % 12 }; render(); return; }
+    // Próximo passo na própria linha: marcar checklist e editar sem abrir o projeto
+    if (e.target.closest('.inline-edit')) return;
+    if (e.target.closest('.sub-add')) return;
+    const sf = e.target.closest('.sub-form'); if (sf) { if (e.target.closest('[data-sub-ok]')) endSubEdit(true); return; }
+    const si = e.target.closest('[data-sub]'); if (si) {
+      if (state.canWrite === false) return;
+      const p0 = state.projects[si.dataset.sub]; const x = p0 && (p0.subtarefas || []).find(s => s.id === si.dataset.sid); if (!x) return;
+      const inDrawer = !!si.closest('.drawer'); const sel = `[data-sid="${CSS.escape(x.id)}"]`;
+      if (e.target.closest('[data-sub-chk]')) { x.feito = !x.feito; x.feitoEm = x.feito ? new Date().toISOString() : ''; syncSubs(p0, sel + ' [data-sub-chk]', inDrawer); return; }
+      if (e.target.closest('[data-sub-rm]')) { const rmb = e.target.closest('[data-sub-rm]'); if (!rmb.dataset.arm) { rmb.dataset.arm = '1'; rmb.classList.add('arm'); rmb.textContent = 'Remover?'; return; } p0.subtarefas = p0.subtarefas.filter(s => s.id !== x.id); syncSubs(p0, '.sub-add', inDrawer); return; }
+      if (e.target.closest('[data-sub-edit]')) { if (window.getSelection && String(window.getSelection()).length) return; if (state.ui.subEdit) endSubEdit(true); state.ui.subEdit = { pid: p0.id, sid: x.id }; syncSubs(p0, sel + ' [data-sf="texto"]', inDrawer, true); return; }
+      return;
+    }
+    const ck = e.target.closest('[data-chk]'); if (ck) { if (state.canWrite === false) return; const p0 = state.projects[ck.dataset.chk]; if (p0) { toggleStep(p0, Number(ck.dataset.si)); const again = document.querySelector(`[data-chk="${CSS.escape(ck.dataset.chk)}"][data-si="${ck.dataset.si}"]`); if (again) again.focus({ preventScroll: true }); } return; }
+    const inl = e.target.closest('[data-inl]'); if (inl && state.canWrite !== false) { if (window.getSelection && String(window.getSelection()).length) return; const st = e.target.closest('[data-si]'); startInline(inl.dataset.inl, st ? Number(st.dataset.si) : null); return; }
     const open = e.target.closest('[data-open]'); if (open) { openDrawer(open.dataset.open); return; }
     const nw = e.target.closest('[data-new]'); if (nw) { showMenu(false); $('#btnNovo').focus(); novo(nw.dataset.new); return; }
     if (e.target.closest('#btnNovo')) { if (state.canWrite === false) return; showMenu($('#novoMenu').hidden); return; }
@@ -1201,7 +1343,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (e.target.closest('#btnReabrir')) { p.etapa = 'em_andamento'; p.etapaDesde = new Date().toISOString(); p.concluidoEm = ''; persist(p, true); renderDrawer(p, false); return; }
     const ex = e.target.closest('#btnExcluir'); if (ex) { if (ex.dataset.arm) { remove(p); } else { ex.dataset.arm = '1'; ex.querySelector('span').textContent = 'Confirmar exclusão'; } return; }
     if (e.target.closest('#notasToggle')) { $('#notasField').classList.remove('collapsed'); $('#f-notas').focus(); return; }
-    if (e.target.closest('#moreToggle')) { state.ui.moreOpen = true; $('#moreField').classList.remove('collapsed'); $('#f-etapa').focus(); return; }
+    if (e.target.closest('#moreToggle')) { state.ui.moreOpen = true; $('#moreField').classList.remove('collapsed'); const h = $('[data-seg="horizonte"] [aria-pressed="true"]'); if (h) h.focus(); return; }
   });
   // Scorecard
   document.addEventListener('click', e => {
@@ -1298,6 +1440,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   document.addEventListener('input', e => {
     if (e.target.id === 'q') { state.q = e.target.value; render(); return; }
     if (e.target.dataset.meta === 'tarefas') { if (state.canWrite === false) return; state.meta._tarefas.texto = e.target.value; persistMeta('_tarefas', false); return; }
+    if (e.target.dataset.inline != null) { if (state.canWrite === false) return; const pi = state.projects[e.target.dataset.inline]; if (!pi) return; pi.proximoPasso = e.target.value; e.target.rows = Math.min(12, Math.max(3, e.target.value.split('\n').length + 1)); persist(pi, false); return; }
     const p = state.selected && state.projects[state.selected]; if (!p || state.canWrite === false) return;
     const f = e.target.dataset.f;
     if (f) {
@@ -1323,7 +1466,36 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (e.key === 'Escape' && !$('#respMenu').hidden) { showResp(false); $('#respBtn').focus(); return; }
     if (e.key === 'Escape' && !$('#tagMenu').hidden) { showTag(false); $('#tagBtn').focus(); return; }
     if (e.key === 'Escape' && e.target.id === 'q') { state.q = ''; e.target.value = ''; state.ui.searchOpen = false; render(); $('#btnSearch').focus(); return; }
+    if (e.target.dataset && e.target.dataset.subAdd != null && e.key === 'Enter') {
+      e.preventDefault(); if (state.canWrite === false) return;
+      const p0 = state.projects[e.target.dataset.subAdd]; const t = e.target.value.trim(); if (!p0 || !t) return;
+      const inDrawer = !!e.target.closest('.drawer'); e.target.value = '';
+      p0.subtarefas = (p0.subtarefas || []).concat([Object.assign({ id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), feito: false, criadoEm: new Date().toISOString() }, subParse(t))]);
+      syncSubs(p0, '.sub-add', inDrawer); return;
+    }
+    if (e.target.dataset && e.target.dataset.subAdd != null && e.key === 'Escape') { e.target.value = ''; e.target.blur(); e.stopPropagation(); return; }
+    if (e.target.closest && e.target.closest('.sub-form')) {
+      if (e.key === 'Enter') { e.preventDefault(); endSubEdit(true); return; }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endSubEdit(false); return; }
+      return;
+    }
+    if (e.target.dataset && e.target.dataset.inline != null) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endInline(true, true); return; }
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); endInline(false, true); return; }
+      // Enter numa linha de checklist ou tópico continua a lista; Enter numa linha vazia da lista encerra
+      if (e.key === 'Enter' && !e.shiftKey) {
+        const ta = e.target, v = ta.value, s0 = ta.selectionStart; if (s0 !== ta.selectionEnd) return;
+        const ls = v.lastIndexOf('\n', s0 - 1) + 1; const line = v.slice(ls, s0);
+        const m = line.match(/^(\s*(?:[-*•]\s+)?\[[ xX]\]\s*|\s*[-*•]\s+)(.*)$/); if (!m) return;
+        e.preventDefault();
+        if (!m[2].trim() && v.slice(s0, (v.indexOf('\n', s0) + 1 || v.length + 1) - 1).trim() === '') { ta.value = v.slice(0, ls) + v.slice(s0); ta.setSelectionRange(ls, ls); }
+        else { const pre = /\[/.test(m[1]) ? m[1].replace(/\[[xX]\]/, '[ ]') : m[1]; ta.value = v.slice(0, s0) + '\n' + pre + v.slice(s0); const np = s0 + 1 + pre.length; ta.setSelectionRange(np, np); }
+        ta.dispatchEvent(new Event('input', { bubbles: true })); return;
+      }
+      return;
+    }
     if (e.key === 'Escape' && state.selected) { closeDrawer(); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('row') && e.target.dataset.open) { e.preventDefault(); openDrawer(e.target.dataset.open); return; }
     // Alt+seta: move a pauta na lista
     const rowEl = e.target.closest && e.target.closest('.row');
     if (rowEl && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && state.canWrite !== false) {
@@ -1350,6 +1522,22 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
+  document.addEventListener('focusout', e => {
+    const wrap = e.target && e.target.closest && e.target.closest('.inline-edit'); if (!wrap) return;
+    // Com o botão do mouse pressionado, espera o clique terminar para não redesenhar o alvo no meio dele
+    const close = () => setTimeout(() => { const ae = document.activeElement; if (state.ui.inlineEdit && !(ae && ae.closest && ae.closest('.inline-edit'))) endInline(false); }, 0);
+    if (pointerDown) document.addEventListener('pointerup', close, { once: true }); else close();
+  });
+  document.addEventListener('focusout', e => {
+    if (!(e.target && e.target.closest && e.target.closest('.sub-form'))) return;
+    const close = () => setTimeout(() => { const ae = document.activeElement; if (state.ui.subEdit && !(ae && ae.closest && ae.closest('.sub-form'))) endSubEdit(true); }, 0);
+    if (pointerDown) document.addEventListener('pointerup', close, { once: true }); else close();
+  });
+  let pointerDown = false;
+  document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('.inline-edit .fmt-bar')) e.preventDefault(); }); // mantém o foco no texto
+  document.addEventListener('pointerdown', () => { pointerDown = true; }, true);
+  document.addEventListener('pointerup', () => { pointerDown = false; }, true);
+  document.addEventListener('pointercancel', () => { pointerDown = false; }, true);
   document.addEventListener('focusout', e => { if (e.target && e.target.id === 'q' && !state.q) { state.ui.searchOpen = false; setTimeout(render, 0); } });
   document.addEventListener('focusout', e => { const k = e.target && e.target.dataset && e.target.dataset.meta; if (k === 'tarefas') setTimeout(() => { const ae = document.activeElement; if (!ae || (ae.dataset.meta !== k && !ae.closest('.fmt-bar'))) render(); }, 0); });
 
@@ -1471,7 +1659,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       items.forEach(p => {
         const meta = [p.responsavel ? 'resp. ' + p.responsavel : '', String(p.aguardando || '').trim() ? 'aguardando ' + p.aguardando.trim() : ''].filter(Boolean).join(', ');
         L.push(`• ${p.titulo}${meta ? ', ' + meta : ''}`);
-        parseSteps(p.proximoPasso).forEach(x => L.push(`    - ${plain(x.text)}${x.kind === 'check' && x.done ? ' - ok' : ''}`));
+        allSteps(p).forEach(x => L.push(`    - ${plain(x.text)}${x.kind === 'check' && x.done ? ' - ok' : ''}`));
         L.push('');
       });
     });
@@ -1494,7 +1682,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const C = { head: '#1f3864', ink: '#222222', body: '#444444', meta: '#666666' }; // cores do e-mail: o HTML copiado precisa delas inline
     const h2 = t => `<h2 style="${F}font-size:14pt;color:${C.head};margin:18px 0 6px">${esc(t)}</h2>`;
     const li = (inner, sub) => `<li style="${F}font-size:11pt;margin:0 0 6px">${inner}${sub || ''}</li>`;
-    const stepsList = p => { const st = parseSteps(p.proximoPasso); if (!st.length) return ''; return `<ul style="margin:4px 0 0 18px;padding:0">${st.map(x => `<li style="${F}font-size:11pt;color:${C.body};margin:0 0 2px;list-style:none">${x.kind === 'check' ? (x.done ? '&#9745; ' : '&#9744; ') : '&#8226; '}${inline(x.text)}</li>`).join('')}</ul>`; };
+    const stepsList = p => { const st = allSteps(p); if (!st.length) return ''; return `<ul style="margin:4px 0 0 18px;padding:0">${st.map(x => `<li style="${F}font-size:11pt;color:${C.body};margin:0 0 2px;list-style:none">${x.kind === 'check' ? (x.done ? '&#9745; ' : '&#9744; ') : '&#8226; '}${inline(x.text)}</li>`).join('')}</ul>`; };
     let h = `<div style="${F}color:${C.ink}"><h1 style="${F}font-size:16pt;color:${C.head};margin:0 0 2px">Weekly Review, ${esc(weekLabel())}</h1>`;
     h += `<p style="${F}font-size:10pt;color:${C.meta};margin:0 0 12px">Painel Semanal de Pautas</p>`;
     const avisos = (state.meta._avisos.itens || []).map(i => parseSteps(i.texto)).filter(x => x.length);
@@ -1531,7 +1719,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       items.forEach(p => {
         const meta = resumoMeta(p);
         L.push(`• ${p.titulo}${meta ? ', ' + meta : ''}`);
-        parseSteps(p.proximoPasso).forEach(x => L.push(`    ${x.kind === 'check' ? (x.done ? '☑' : '☐') : '-'} ${plain(x.text)}`));
+        allSteps(p).forEach(x => L.push(`    ${x.kind === 'check' ? (x.done ? '☑' : '☐') : '-'} ${plain(x.text)}`));
       });
       L.push('');
     });
