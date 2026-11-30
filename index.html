@@ -974,7 +974,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const editing = canEdit && state.ui.inlineEdit === p.id;
     const steps = editing ? inlineEditHTML(p) : canEdit ? stepsHTML(p.proximoPasso, p.id) : stepsHTML(p.proximoPasso);
     const none = temPasso(p) || editing ? '' : canEdit ? `<span class="none editable" data-inl="${esc(p.id)}" title="Clique para escrever o próximo passo">Próximo passo não definido</span>` : '<span class="none">Próximo passo não definido</span>';
-    const sub = hideWho ? '' : compact ? `<span class="sub"><span class="who">${esc(p.responsavel)}</span></span>` : `<span class="sub"><span class="who">${esc(p.responsavel)}</span>${none}</span>${steps}${subsHTML(p, canEdit)}`;
+    const sub = hideWho ? '' : compact ? `<span class="sub"><span class="who">${esc(p.responsavel)}</span></span>` : `${none ? `<span class="sub">${none}</span>` : ''}${steps}${subsHTML(p, canEdit)}`;
     return `<div class="row${p.etapa === 'pausado' ? ' paused' : ''}" data-open="${esc(p.id)}" tabindex="0" aria-label="${esc(p.titulo || 'Sem título')}. Enter abre o projeto">
       <span class="grip" data-grip title="Arrastar para reordenar" aria-hidden="true">${I.grip}</span>
       <span class="dot ${saude}" aria-hidden="true"></span>
