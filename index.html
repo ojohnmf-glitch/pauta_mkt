@@ -1052,7 +1052,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     clearTimeout(metaTimers[m.id]); if (immediate) return save(); metaTimers[m.id] = setTimeout(save, 600);
   }
 
-  // Caixa "Metas do time" na lateral da Semana: oculta por enquanto; troque para true para voltar a exibir
+  // Metas do time: ocultas por enquanto na lateral da Semana e no resumo de e-mail; troque para true para voltar a exibir
   const MOSTRAR_METAS = false;
   function viewSemana() {
     const act = active();
@@ -1691,7 +1691,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (avisos.length) h += h2('Avisos e lembretes') + `<ul style="margin:0 0 0 18px;padding:0">${avisos.map(st => `<li style="${F}font-size:11pt;margin:0 0 4px;list-style:none">&#8226; ${st.map(x => inline(x.text)).join('<br>')}</li>`).join('')}</ul>`;
     const tarefas = parseSteps(state.meta._tarefas.texto);
     if (tarefas.length) h += h2('Tarefas do Check de Metas') + `<ul style="margin:0 0 0 18px;padding:0">${tarefas.map(x => `<li style="${F}font-size:11pt;margin:0 0 4px;list-style:none">${x.kind === 'check' ? (x.done ? '&#9745; ' : '&#9744; ') : '&#8226; '}${inline(x.text)}</li>`).join('')}</ul>`;
-    METAS_GRUPOS.forEach(g => { const ms = metasAll().filter(m => m.grupo === g.id); if (!ms.length) return; h += h2(g.nome) + '<ul style="margin:0 0 0 18px;padding:0">'; ms.forEach(m => { h += li(`<b>${esc(m.nome)}</b><span style="color:${C.meta}">${m.escopo ? ' (' + esc(m.escopo) + ')' : ''}, ${esc(metaStatusTxt(m))}${m.dono ? ', ' + esc(m.dono) : ''}</span>`); }); h += '</ul>'; });
+    if (MOSTRAR_METAS) METAS_GRUPOS.forEach(g => { const ms = metasAll().filter(m => m.grupo === g.id); if (!ms.length) return; h += h2(g.nome) + '<ul style="margin:0 0 0 18px;padding:0">'; ms.forEach(m => { h += li(`<b>${esc(m.nome)}</b><span style="color:${C.meta}">${m.escopo ? ' (' + esc(m.escopo) + ')' : ''}, ${esc(metaStatusTxt(m))}${m.dono ? ', ' + esc(m.dono) : ''}</span>`); }); h += '</ul>'; });
     frentes.forEach(({ f, items }) => {
       h += h2(f.nome) + '<ul style="margin:0 0 0 18px;padding:0">';
       items.forEach(p => {
@@ -1715,7 +1715,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (avisos.length) { L.push('AVISOS E LEMBRETES'); avisos.forEach(st => L.push(`• ${st.map(x => plain(x.text)).join(' ')}`)); L.push(''); }
     const tarefas = parseSteps(state.meta._tarefas.texto);
     if (tarefas.length) { L.push('TAREFAS DO CHECK DE METAS'); tarefas.forEach(x => L.push(`• ${plain(x.text)}`)); L.push(''); }
-    METAS_GRUPOS.forEach(g => { const ms = metasAll().filter(m => m.grupo === g.id); if (!ms.length) return; L.push(g.nome.toUpperCase()); ms.forEach(m => L.push(`• ${m.nome}${m.escopo ? ' (' + m.escopo + ')' : ''}, ${metaStatusTxt(m)}${m.dono ? ', ' + m.dono : ''}`)); L.push(''); });
+    if (MOSTRAR_METAS) METAS_GRUPOS.forEach(g => { const ms = metasAll().filter(m => m.grupo === g.id); if (!ms.length) return; L.push(g.nome.toUpperCase()); ms.forEach(m => L.push(`• ${m.nome}${m.escopo ? ' (' + m.escopo + ')' : ''}, ${metaStatusTxt(m)}${m.dono ? ', ' + m.dono : ''}`)); L.push(''); });
     frentes.forEach(({ f, items }) => {
       L.push(f.nome.toUpperCase());
       items.forEach(p => {
