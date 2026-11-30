@@ -601,7 +601,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     { id: 'inov', nome: 'Inovação', curto: 'INOV', lider: 'Alexandre', cor: 'var(--f-inov)', soft: 'var(--f-inov-soft)', ink: 'var(--f-inov-ink)' },
   ];
   const ETAPAS = { nao_iniciado: 'Não iniciado', em_andamento: 'Em andamento', em_revisao: 'Em revisão', pausado: 'Pausado', concluido: 'Concluído' };
-  const HORIZ = { agora: 'Agora', proximo: 'Próximo', depois: 'Depois' };
+  const HORIZ = { agora: 'Prioridade', proximo: 'Na fila', depois: 'Backlog' };
   const SAUDE = { ok: 'No prazo', atencao: 'Atenção', atrasado: 'Atrasado', critico: 'Crítico' };
   const VIEWS = ['semana', 'concluidos', 'notas'];
   const NOTA_TIPOS = { reuniao: 'Reunião', pauta: 'Pauta enviada', outro: 'Nota' };
@@ -680,13 +680,14 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const fri = new Date(mon); fri.setDate(mon.getDate() + 4);
     return `Semana ${isoWeek(t)}, ${fmtDay(mon)} a ${fmtDay(fri)} de ${t.getFullYear()}`;
   }
-  const dueClass = p => { if (!p.prazo || p.etapa === 'concluido') return ''; const n = daysBetween(today(), parseISO(p.prazo)); return n < 0 ? 'late' : n <= 7 ? 'soon' : ''; };
+  const dueClass = p => { if (true) return ''; const n = daysBetween(today(), parseISO(p.prazo)); return n < 0 ? 'late' : n <= 7 ? 'soon' : ''; };
   // Semáforo calculado a partir dos dados, de cima para baixo; vale a primeira regra que bater
   const daysSince = iso => { const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? Math.max(0, daysBetween(d, new Date())) : 0; };
   const etapaDesde = p => p.etapaDesde || p.atualizadoEm || '';
   const diasNaEtapa = p => daysSince(etapaDesde(p));
-  const diasAguardando = p => String(p.aguardando || '').trim() ? daysSince(p.aguardandoDesde || p.atualizadoEm) : null;
-  const vencimento = p => parseISO(p.marco) || parseISO(p.prazo); // próximo marco; sem marco, o prazo final
+  const diasAtivo = p => daysSince(p.acompanharDesde || p.etapaDesde || p.atualizadoEm); // Track de dias
+  const diasAguardando = () => null; // "Aguardando quem" saiu do card: não conta mais
+  const vencimento = () => null; // datas de entrega e prazo saíram do card: não contam mais
   const diasVencido = p => { const d = vencimento(p); return d ? daysBetween(d, today()) : null; }; // positivo = vencido há N dias
   function saudeInfo(p) {
     if (p.etapa === 'concluido') return { s: 'ok', why: 'concluído' };
@@ -696,8 +697,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (dV != null && dV > DIAS_MARCO) return { s: 'critico', why: `${qual} ${ven} há ${dV} dias` };
     if (dV != null && dV > 0) return { s: 'atrasado', why: `${qual} ${ven} há ${dV} dia${dV > 1 ? 's' : ''}` };
     if (p.horizonte !== 'depois') { // backlog é ideia: não cobra próximo passo nem tempo parado
-      if (!temPasso(p)) return { s: 'atencao', why: 'sem próximo passo' };
-      if (p.acompanhar && dE > DIAS_PARADO) return { s: 'atencao', why: `${(ETAPAS[p.etapa] || p.etapa).toLowerCase()} há ${dE} dias` };
+      if (!temPasso(p)) return { s: 'atencao', why: 'sem comentários / status' };
     }
     if (dV != null && dV >= -DIAS_MARCO) return { s: 'atencao', why: dV === 0 ? `${qual} vence hoje` : `${qual} vence em ${-dV} dia${dV < -1 ? 's' : ''}` };
     return { s: 'ok', why: '' };
@@ -706,11 +706,11 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   const isLate = p => { const d = diasVencido(p); return p.etapa !== 'concluido' && d != null && d > 0; };
   // Estacionado: pausado de propósito. Pauta esquecida fica amarela pelo semáforo (DIAS_PARADO), não some das prioridades
   const isParked = p => p.etapa === 'pausado';
-  // Regra de entrada no "Agora": próximo passo, responsável e data da próxima entrega. Sem os três, a pauta não entra.
-  const agoraFaltas = p => [temPasso(p) ? '' : 'próximo passo', String(p.responsavel || '').trim() ? '' : 'responsável', parseISO(p.marco) ? '' : 'data da próxima entrega'].filter(Boolean);
+  // Regra de entrada em Prioridade: comentários/status (ou subtarefa aberta) e responsável
+  const agoraFaltas = p => [temPasso(p) ? '' : 'comentários / status', String(p.responsavel || '').trim() ? '' : 'responsável'].filter(Boolean);
   const agoraCompleto = p => !agoraFaltas(p).length;
-  function podeEntrarAgora(p) { const f = agoraFaltas(p); if (!f.length) return true; showToast(`Para entrar em Agora falta: ${f.join(', ')}.`); return false; }
-  function avisarWip(p) { const r = String(p.responsavel || '').trim(); if (!r) return; const n = Object.values(state.projects).filter(x => x.horizonte === 'agora' && x.etapa !== 'concluido' && !isParked(x) && String(x.responsavel || '').trim() === r).length; if (n > WIP_AGORA) showToast(`${r} fica com ${n} em Agora. O limite é ${WIP_AGORA}.`); }
+  function podeEntrarAgora(p) { const f = agoraFaltas(p); if (!f.length) return true; showToast(`Para entrar em Prioridade falta: ${f.join(', ')}.`); return false; }
+  function avisarWip(p) { const r = String(p.responsavel || '').trim(); if (!r) return; const n = Object.values(state.projects).filter(x => x.horizonte === 'agora' && x.etapa !== 'concluido' && !isParked(x) && String(x.responsavel || '').trim() === r).length; if (n > WIP_AGORA) showToast(`${r} fica com ${n} em Prioridade. O limite é ${WIP_AGORA}.`); }
   function showToast(msg) {
     let t = document.getElementById('toast');
     if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
@@ -940,13 +940,14 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const inc = p.horizonte === 'agora' && p.etapa !== 'concluido' && !agoraCompleto(p) ? `<span class="chip incompleto" title="Falta: ${esc(agoraFaltas(p).join(', '))}">Incompleto</span>` : '';
     const dA = diasAguardando(p);
     const dE = diasNaEtapa(p);
-    const since = p.acompanhar && p.etapa !== 'concluido' && !(compact && dE === 0) ? `<span class="since">${ETAPAS[p.etapa] || esc(p.etapa)} ${dE === 0 ? 'desde hoje' : `há ${dE} dia${dE === 1 ? '' : 's'}`}</span>` : '';
+    const dT = diasAtivo(p);
+    const since = p.acompanhar && p.etapa !== 'concluido' ? `<span class="since">${dT === 0 ? 'ativo desde hoje' : `ativo há ${dT} dia${dT === 1 ? '' : 's'}`}</span>` : '';
     const wait = dA != null && p.etapa !== 'concluido' ? `<span class="wait ${dA > DIAS_PARADO ? 'crit' : ''}">aguardando ${esc(p.aguardando.trim())}</span>` : '';
     const due = `<span class="due ${dc}">${p.prazo && state.view === 'crono' ? `<span><span class="sr-only">Prazo </span>${fmtDate(p.prazo)}${dc === 'late' ? ', atrasado' : dc === 'soon' ? '<span class="sr-only">, vence esta semana</span>' : ''}</span>` : ''}${since}${wait}</span>`;
     const canEdit = state.canWrite !== false;
     const editing = canEdit && state.ui.inlineEdit === p.id;
     const steps = editing ? inlineEditHTML(p) : canEdit ? stepsHTML(p.proximoPasso, p.id) : stepsHTML(p.proximoPasso);
-    const none = temPasso(p) || editing ? '' : canEdit ? `<span class="none editable" data-inl="${esc(p.id)}" title="Clique para escrever o próximo passo">Próximo passo não definido</span>` : '<span class="none">Próximo passo não definido</span>';
+    const none = temPasso(p) || editing ? '' : canEdit ? `<span class="none editable" data-inl="${esc(p.id)}" title="Clique para escrever comentários e status">Sem comentários / status</span>` : '<span class="none">Sem comentários / status</span>';
     const sub = hideWho ? '' : compact ? `<span class="sub"><span class="who">${esc(p.responsavel)}</span></span>` : `${none ? `<span class="sub">${none}</span>` : ''}${steps}${subsHTML(p, canEdit)}`;
     return `<div class="row${p.etapa === 'pausado' ? ' paused' : ''}" data-open="${esc(p.id)}" tabindex="0" aria-label="${esc(p.titulo || 'Sem título')}. Enter abre o projeto">
       <span class="grip" data-grip title="Arrastar para reordenar" aria-hidden="true">${I.grip}</span>
@@ -956,7 +957,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   }
   function inlineEditHTML(p) {
     const id = 'inl-' + p.id;
-    return `<span class="inline-edit" data-inline-wrap="${esc(p.id)}">${fmtBar(id, false)}<textarea id="${esc(id)}" data-inline="${esc(p.id)}" rows="${Math.min(12, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}" aria-label="Próximo passo de ${esc(p.titulo)}" placeholder="- tópico de contexto">${esc(p.proximoPasso)}</textarea><span class="hint-line">Salva sozinho. Esc desfaz, Ctrl+Enter ou clicar fora fecha.</span></span>`;
+    return `<span class="inline-edit" data-inline-wrap="${esc(p.id)}">${fmtBar(id, false)}<textarea id="${esc(id)}" data-inline="${esc(p.id)}" rows="${Math.min(12, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}" aria-label="Comentários gerais e status de ${esc(p.titulo)}" placeholder="- tópico de contexto">${esc(p.proximoPasso)}</textarea><span class="hint-line">Salva sozinho. Esc desfaz, Ctrl+Enter ou clicar fora fecha.</span></span>`;
   }
   function groupByFrente(list, compact, gray, sec) {
     return FRENTES.map(f => {
@@ -1042,7 +1043,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       </aside>
       <div class="semana-main">${vazio || `
       <section class="block" data-sec="agora">${head('Prioridades da semana')}
-        ${agora.length ? groupByFrente(agora, false, false, 'agora') : '<div class="empty">Nada em “Agora”. Entra aqui a pauta com próximo passo, responsável e data da próxima entrega: abra um projeto e marque o horizonte, ou arraste uma pauta para cá.</div>'}</section>
+        ${agora.length ? groupByFrente(agora, false, false, 'agora') : '<div class="empty">Nenhuma prioridade. Abra um projeto e marque o horizonte Prioridade, ou arraste uma pauta para cá.</div>'}</section>
       <section class="block" data-sec="parked">${head('Estacionados')}
         ${parked.length ? groupByFrente(parked, false, false, 'parked') : '<div class="empty">Nenhum projeto pausado. Arraste uma pauta para cá para pausá-la e decidir na reunião: retomar, adiar ou encerrar.</div>'}</section>
       <section class="block" data-sec="fila">${head('Na fila')}
@@ -1154,7 +1155,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   function openDrawer(id) { state.selected = id; state.ui.moreOpen = false; state.ui.agoraPendente = null; state.opener = document.activeElement; document.body.classList.add('has-drawer'); renderDrawer(state.projects[id], false); }
   const isBlank = p => p && !String(p.titulo || '').trim() && !String(p.proximoPasso || '').trim() && !String(p.notas || '').trim() && !(p.tags && p.tags.length);
   // Projeto novo abre enxuto (nome, responsável, frente, próximo passo e subtarefas); o resto fica em "Mais detalhes"
-  const temDetalhes = p => p.horizonte !== 'proximo' || !!(p.marco || p.prazo || String(p.aguardando || '').trim() || p.tags.length || p.meta || String(p.notas || '').trim() || p.acompanhar) || p.etapa !== 'nao_iniciado';
+  const temDetalhes = p => p.horizonte !== 'proximo' || !!(p.meta || String(p.notas || '').trim() || p.acompanhar) || p.etapa !== 'nao_iniciado';
   function closeDrawer() {
     const cur = state.selected && state.projects[state.selected];
     if (cur && state.canWrite !== false) { const n0 = cur.subtarefas.length; migrarChecklist(cur); if (cur.subtarefas.length !== n0) persist(cur, true, true); }
@@ -1181,21 +1182,15 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
             <div class="field"><label for="f-resp">Responsável</label><input id="f-resp" data-f="responsavel" value="${esc(p.responsavel)}"></div>
   <div class="field"><label for="f-frente">Frente</label><select id="f-frente" data-f="frente">${FRENTES.map(x => `<option value="${x.id}" ${x.id === p.frente ? 'selected' : ''}>${x.nome}</option>`).join('')}</select></div>
           </div>
-          <div class="field"><label for="f-next">Próximo passo</label>${fmtBar('f-next', false)}<textarea id="f-next" class="next" data-f="proximoPasso" rows="${Math.min(10, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}">${esc(p.proximoPasso)}</textarea></div>
+          <div class="field"><label for="f-next">Comentários gerais &amp; status</label>${fmtBar('f-next', false)}<textarea id="f-next" class="next" data-f="proximoPasso" rows="${Math.min(10, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}">${esc(p.proximoPasso)}</textarea></div>
           <div class="field"><label>Subtarefas</label>${subsHTML(p, state.canWrite !== false)}</div>
-          <div class="field more ${state.ui.moreOpen || temDetalhes(p) ? '' : 'collapsed'}" id="moreField"><button class="btn reveal" type="button" id="moreToggle">${I.plus}<span>Mais detalhes: horizonte, datas, etapa…</span></button><div class="more-body">
-          <div class="field"><label>Horizonte</label>${seg('horizonte', HORIZ, p.horizonte, 'Horizonte')}<div class="meta-line">Agora = prioridades da semana · Próximo = Na fila · Depois = Backlog de ideias</div>${regra}</div>
-          <div class="grid2">
-            <div class="field"><label for="f-marco">Data da próxima entrega</label><input type="date" id="f-marco" data-f="marco" value="${esc(p.marco)}"></div>
-            <div class="field"><label for="f-prazo">Prazo final</label><input type="date" id="f-prazo" data-f="prazo" value="${esc(p.prazo)}"></div>
-          </div>
-            <div class="field"><label for="f-aguard">Aguardando quem</label><input id="f-aguard" data-f="aguardando" value="${esc(p.aguardando)}" placeholder="John, agência, comercial, P&amp;D, cliente" list="aguardList"><datalist id="aguardList">${[...new Set(allRaw().map(x => String(x.aguardando || '').trim()).concat(allRaw().map(x => String(x.responsavel || '').trim())).filter(Boolean))].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
-          <div class="field"><label id="lbl-saude">Saúde (calculada)</label><div class="saude-line" id="saudeLine" aria-labelledby="lbl-saude">${saudeLineHTML(p)}</div>
-            <label class="check-line"><input type="checkbox" id="f-acomp" data-f="acompanhar" ${p.acompanhar ? 'checked' : ''}><span>Acompanhar dias na etapa${p.acompanhar && p.etapaDesde ? `, contando desde ${new Date(p.etapaDesde).toLocaleDateString('pt-BR')}` : ' (conta a partir de hoje; alerta após ' + DIAS_PARADO + ' dias parado)'}</span></label></div>
+          <div class="field more ${state.ui.moreOpen || temDetalhes(p) ? '' : 'collapsed'}" id="moreField"><button class="btn reveal" type="button" id="moreToggle">${I.plus}<span>Mais detalhes: horizonte, track de dias, etapa e meta</span></button><div class="more-body">
+          <div class="field"><label>Horizonte</label>${seg('horizonte', HORIZ, p.horizonte, 'Horizonte')}</div>
+          <div class="field"><label>Track de dias</label>
+            <label class="check-line"><input type="checkbox" id="f-acomp" data-f="acompanhar" ${p.acompanhar ? 'checked' : ''}><span>${p.acompanhar ? `Contando: ${diasAtivo(p) === 0 ? 'ativo desde hoje' : `ativo há ${diasAtivo(p)} dia${diasAtivo(p) === 1 ? '' : 's'}`}, desde ${new Date(p.acompanharDesde || p.etapaDesde || p.atualizadoEm).toLocaleDateString('pt-BR')}` : 'Contar há quantos dias o projeto está ativo (a partir de hoje)'}</span></label></div>
           <div class="field"><label for="f-etapa">Etapa</label><select id="f-etapa" data-f="etapa">${Object.keys(ETAPAS).map(k => `<option value="${k}" ${k === p.etapa ? 'selected' : ''}>${ETAPAS[k]}</option>`).join('')}</select></div>
-          <div class="field"><label for="f-tags">Tags</label><input id="f-tags" data-f="tags" value="${esc(p.tags.join(', '))}" placeholder="Bordon, Exeter (separadas por vírgula)"></div>
           <div class="field"><label for="f-meta">Meta que este projeto move</label><select id="f-meta" data-f="meta"><option value="">Nenhuma</option>${METAS_GRUPOS.map(g => { const ms = metasAll().filter(m => m.grupo === g.id); return ms.length ? `<optgroup label="${esc(g.nome)}">${ms.map(m => `<option value="${esc(m.id)}" ${m.id === p.meta ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></div>
-          <div class="field ${p.notas ? '' : 'collapsed'}" id="notasField"><label for="f-notas">Comentários adicionais</label><button class="btn reveal" type="button" id="notasToggle">${I.plus}<span>Adicionar comentários</span></button><textarea id="f-notas" data-f="notas" placeholder="Contexto, decisões, riscos">${esc(p.notas)}</textarea></div>
+          ${String(p.notas || '').trim() ? `<div class="field" id="notasField"><label for="f-notas">Comentários (campo antigo)</label><textarea id="f-notas" data-f="notas">${esc(p.notas)}</textarea><div class="meta-line">Este campo saiu dos projetos. Passe o que importa para Comentários gerais &amp; status e apague daqui; vazio, ele some.</div></div>` : ''}
           </div></div>
           <div class="meta-line">Atualizado ${p.atualizadoEm ? new Date(p.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'}${p.concluidoEm ? ', concluído ' + new Date(p.concluidoEm).toLocaleDateString('pt-BR') : ''}</div>
         </div>
@@ -1271,7 +1266,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const p = state.selected && state.projects[state.selected]; if (!p) return;
     if (state.canWrite === false) return;
     const sb = e.target.closest('.seg button'); if (sb) {
-      if (sb.parentElement.dataset.seg === 'horizonte' && sb.dataset.val === 'agora' && p.horizonte !== 'agora' && !podeEntrarAgora(p)) { state.ui.agoraPendente = p.id; const first = { 'próximo passo': '#f-next', 'responsável': '#f-resp', 'data da próxima entrega': '#f-marco' }[agoraFaltas(p)[0]]; const el = first && $(first); if (el) el.focus(); return; }
+      if (sb.parentElement.dataset.seg === 'horizonte' && sb.dataset.val === 'agora' && p.horizonte !== 'agora' && !podeEntrarAgora(p)) { state.ui.agoraPendente = p.id; const first = { 'comentários / status': '#f-next', 'responsável': '#f-resp' }[agoraFaltas(p)[0]]; const el = first && $(first); if (el) el.focus(); return; }
       p[sb.parentElement.dataset.seg] = sb.dataset.val; persist(p, true); if (sb.dataset.val === 'agora') avisarWip(p); renderDrawer(p, false); const again = document.querySelector(`[data-seg="${sb.parentElement.dataset.seg}"] [data-val="${sb.dataset.val}"]`); if (again) again.focus(); return; }
     const bc = e.target.closest('#btnConcluir'); if (bc) { if (bc.dataset.arm) { p.etapa = 'concluido'; p.etapaDesde = new Date().toISOString(); p.concluidoEm = p.etapaDesde; persist(p, true); renderDrawer(p, false); } else { bc.dataset.arm = '1'; bc.querySelector('span').textContent = 'Confirmar: projeto terminou'; } return; }
     if (e.target.closest('#btnReabrir')) { p.etapa = 'em_andamento'; p.etapaDesde = new Date().toISOString(); p.concluidoEm = ''; persist(p, true); renderDrawer(p, false); return; }
@@ -1381,14 +1376,14 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       if (f === 'tags') p.tags = e.target.value.split(',').map(s => s.trim()).filter(Boolean);
       else if (f === 'aguardando') { const v = e.target.value; const had = String(p.aguardando || '').trim(); if (!v.trim()) { p.aguardando = ''; p.aguardandoDesde = ''; } else { if (!had) p.aguardandoDesde = new Date().toISOString(); p.aguardando = v; } }
       else if (f === 'etapa') { if (e.target.value !== p.etapa) p.etapaDesde = new Date().toISOString(); p.etapa = e.target.value; }
-      else if (f === 'acompanhar') { p.acompanhar = e.target.checked; if (p.acompanhar) p.etapaDesde = new Date().toISOString(); persist(p, true); renderDrawer(p, false); $('#f-acomp').focus(); return; }
+      else if (f === 'acompanhar') { p.acompanhar = e.target.checked; if (p.acompanhar) p.acompanharDesde = new Date().toISOString(); persist(p, true); renderDrawer(p, false); $('#f-acomp').focus(); return; }
       else p[f] = e.target.value;
       if (f === 'frente') { persist(p, true); renderDrawer(p, false); $('#f-frente').focus(); return; }
       if (f === 'etapa') { if (p.etapa === 'concluido') p.concluidoEm = p.concluidoEm || new Date().toISOString(); else p.concluidoEm = ''; persist(p, true); renderDrawer(p, false); $('#f-etapa').focus(); return; }
       if (e.target.tagName === 'TEXTAREA' && e.target.classList.contains('next')) { e.target.rows = Math.min(10, Math.max(3, e.target.value.split('\n').length + 1)); }
       if (f === 'proximoPasso' || f === 'marco' || f === 'prazo' || f === 'aguardando') { const sl = $('#saudeLine'); if (sl) sl.innerHTML = saudeLineHTML(p); }
       // Tentou "Agora" antes de completar os campos: entra sozinha quando o último for preenchido
-      if (state.ui.agoraPendente === p.id && p.horizonte !== 'agora' && agoraCompleto(p)) { state.ui.agoraPendente = null; p.horizonte = 'agora'; document.querySelectorAll('[data-seg="horizonte"] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.val === 'agora')); const r = $('#agoraRegra'); if (r) r.remove(); showToast('Campos completos: a pauta entrou em Agora.'); persist(p, true); avisarWip(p); return; }
+      if (state.ui.agoraPendente === p.id && p.horizonte !== 'agora' && agoraCompleto(p)) { state.ui.agoraPendente = null; p.horizonte = 'agora'; document.querySelectorAll('[data-seg="horizonte"] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.val === 'agora')); const r = $('#agoraRegra'); if (r) r.remove(); showToast('Campos completos: a pauta entrou em Prioridade.'); persist(p, true); avisarWip(p); return; }
       if (f === 'proximoPasso' || f === 'responsavel' || f === 'marco') { const r = $('#agoraRegra'); const fl = agoraFaltas(p); if (r) { if (!fl.length) r.remove(); else r.textContent = p.horizonte === 'agora' ? `Incompleto para Agora. Falta: ${fl.join(', ')}.` : 'Para entrar em Agora: próximo passo, responsável e data da próxima entrega.'; } }
       persist(p, false); return;
     }
@@ -1591,7 +1586,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     resumoDados().frentes.forEach(({ f, items }) => {
       L.push(f.nome.toUpperCase(), '');
       items.forEach(p => {
-        const meta = [p.responsavel ? 'resp. ' + p.responsavel : '', String(p.aguardando || '').trim() ? 'aguardando ' + p.aguardando.trim() : ''].filter(Boolean).join(', ');
+        const meta = p.responsavel ? 'resp. ' + p.responsavel : '';
         L.push(`• ${p.titulo}${meta ? ', ' + meta : ''}`);
         allSteps(p).forEach(x => L.push(`    - ${plain(x.text)}${x.kind === 'check' && x.done ? ' - ok' : ''}`));
         L.push('');
@@ -1599,7 +1594,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     });
     return L.join('\n').trim();
   }
-  const resumoMeta = p => [p.responsavel ? 'resp. ' + p.responsavel : '', statusTxt(p), p.marco ? 'entrega ' + fmtDate(p.marco) : '', p.prazo ? 'prazo ' + fmtDate(p.prazo) : ''].filter(Boolean).join(', ');
+  const resumoMeta = p => [p.responsavel ? 'resp. ' + p.responsavel : '', statusTxt(p)].filter(Boolean).join(', ');
   function resumoDados() {
     const act = active();
     const frentes = FRENTES.map(f => ({ f, items: act.filter(p => p.frente === f.id && p.horizonte === 'agora') })).filter(x => x.items.length);
