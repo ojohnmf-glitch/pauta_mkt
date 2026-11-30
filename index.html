@@ -891,7 +891,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const seen = new Map(); allRaw().flatMap(p => (p.tags || []).map(t => String(t).trim())).filter(Boolean).forEach(t => { const k = fold(t); if (!seen.has(k)) seen.set(k, t); });
     const tags = [...seen.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
     if (state.tag && !seen.has(fold(state.tag))) { state.tag = ''; }
-    $('#tagLabel').textContent = state.tag || 'Todas as tags'; $('#tagBtn').classList.toggle('on', !!state.tag); $('#tagWrap').hidden = !tags.length;
+    $('#tagLabel').textContent = state.tag || 'Todas as tags'; $('#tagBtn').classList.toggle('on', !!state.tag); $('#tagWrap').hidden = true; // filtro por tag desativado (tags saíram do card)
     $('#tagMenu').innerHTML = ['', ...tags].map(t => `<button type="button" role="menuitemradio" aria-checked="${t === state.tag}" data-tag="${esc(t)}">${t ? esc(t) : 'Todas as tags'}<svg class="ic tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`).join('');
     $('#qClear').hidden = !state.q;
     const sOpen = state.ui.searchOpen || !!state.q; $('#searchWrap').classList.toggle('open', sOpen); $('#btnSearch').hidden = sOpen; $('#btnSearch').setAttribute('aria-expanded', sOpen);
@@ -1155,7 +1155,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   function openDrawer(id) { state.selected = id; state.ui.moreOpen = false; state.ui.agoraPendente = null; state.opener = document.activeElement; document.body.classList.add('has-drawer'); renderDrawer(state.projects[id], false); }
   const isBlank = p => p && !String(p.titulo || '').trim() && !String(p.proximoPasso || '').trim() && !String(p.notas || '').trim() && !(p.tags && p.tags.length);
   // Projeto novo abre enxuto (nome, responsável, frente, próximo passo e subtarefas); o resto fica em "Mais detalhes"
-  const temDetalhes = p => p.horizonte !== 'proximo' || !!(p.meta || String(p.notas || '').trim() || p.acompanhar) || p.etapa !== 'nao_iniciado';
+  const temDetalhes = p => p.horizonte !== 'proximo' || !!(p.meta || String(p.notas || '').trim() || p.acompanhar);
   function closeDrawer() {
     const cur = state.selected && state.projects[state.selected];
     if (cur && state.canWrite !== false) { const n0 = cur.subtarefas.length; migrarChecklist(cur); if (cur.subtarefas.length !== n0) persist(cur, true, true); }
@@ -1184,11 +1184,10 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
           </div>
           <div class="field"><label for="f-next">Comentários gerais &amp; status</label>${fmtBar('f-next', false)}<textarea id="f-next" class="next" data-f="proximoPasso" rows="${Math.min(10, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}">${esc(p.proximoPasso)}</textarea></div>
           <div class="field"><label>Subtarefas</label>${subsHTML(p, state.canWrite !== false)}</div>
-          <div class="field more ${state.ui.moreOpen || temDetalhes(p) ? '' : 'collapsed'}" id="moreField"><button class="btn reveal" type="button" id="moreToggle">${I.plus}<span>Mais detalhes: horizonte, track de dias, etapa e meta</span></button><div class="more-body">
+          <div class="field more ${state.ui.moreOpen || temDetalhes(p) ? '' : 'collapsed'}" id="moreField"><button class="btn reveal" type="button" id="moreToggle">${I.plus}<span>Mais detalhes: horizonte, track de dias e meta</span></button><div class="more-body">
           <div class="field"><label>Horizonte</label>${seg('horizonte', HORIZ, p.horizonte, 'Horizonte')}</div>
           <div class="field"><label>Track de dias</label>
             <label class="check-line"><input type="checkbox" id="f-acomp" data-f="acompanhar" ${p.acompanhar ? 'checked' : ''}><span>${p.acompanhar ? `Contando: ${diasAtivo(p) === 0 ? 'ativo desde hoje' : `ativo há ${diasAtivo(p)} dia${diasAtivo(p) === 1 ? '' : 's'}`}, desde ${new Date(p.acompanharDesde || p.etapaDesde || p.atualizadoEm).toLocaleDateString('pt-BR')}` : 'Contar há quantos dias o projeto está ativo (a partir de hoje)'}</span></label></div>
-          <div class="field"><label for="f-etapa">Etapa</label><select id="f-etapa" data-f="etapa">${Object.keys(ETAPAS).map(k => `<option value="${k}" ${k === p.etapa ? 'selected' : ''}>${ETAPAS[k]}</option>`).join('')}</select></div>
           <div class="field"><label for="f-meta">Meta que este projeto move</label><select id="f-meta" data-f="meta"><option value="">Nenhuma</option>${METAS_GRUPOS.map(g => { const ms = metasAll().filter(m => m.grupo === g.id); return ms.length ? `<optgroup label="${esc(g.nome)}">${ms.map(m => `<option value="${esc(m.id)}" ${m.id === p.meta ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></div>
           ${String(p.notas || '').trim() ? `<div class="field" id="notasField"><label for="f-notas">Comentários (campo antigo)</label><textarea id="f-notas" data-f="notas">${esc(p.notas)}</textarea><div class="meta-line">Este campo saiu dos projetos. Passe o que importa para Comentários gerais &amp; status e apague daqui; vazio, ele some.</div></div>` : ''}
           </div></div>
