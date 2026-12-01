@@ -353,7 +353,7 @@ section.block { margin-bottom: var(--section); }
 /* Pausada fora de "Estacionados": esmaecida, para não parecer prioridade */
 .row.paused { opacity: .55; } .row.paused:hover, .row.paused:focus-visible { opacity: .9; }
 section.block[data-sec="parked"] .row.paused { opacity: 1; }
-.row { display: grid; grid-template-columns: 12px 10px minmax(0, 1fr) auto 24px 14px; gap: 12px; align-items: center; width: 100%; padding: 12px 0; border: 0; border-top: 1px solid var(--rowline, var(--hairline)); background: transparent; cursor: pointer; text-align: left; color: var(--ink); transition: background .12s; }
+.row { display: grid; grid-template-columns: 12px 10px minmax(0, 1fr) auto 24px 14px; gap: 12px; align-items: center; width: 100%; padding: 12px 0; border: 0; border-top: 1px solid var(--rowline, var(--hairline)); background: transparent; cursor: default; text-align: left; color: var(--ink); transition: background .12s; }
 .frente-group .chip, .panel .chip { background: var(--glass-70); color: var(--ash); }
 .row:hover { background: var(--hover-wash); margin-inline: calc(-1 * var(--card-pad)); padding-inline: var(--card-pad); width: calc(100% + 2 * var(--card-pad)); }
 .row:focus-visible { outline-offset: -2px; }
@@ -385,6 +385,9 @@ section.block[data-sec="parked"] .row.paused { opacity: 1; }
 .check-line { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ash); line-height: 1.4; cursor: pointer; }
 .field .check-line input { width: 16px; height: 16px; min-height: 0; padding: 0; margin: 0; border: 0; flex: none; }
 .ring { width: 24px; height: 24px; flex: none; }
+.ring-btn { border: 0; background: transparent; padding: 0; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; transition: transform .1s; }
+.ring-btn:hover { transform: scale(1.15); } .ring-btn:hover .ring .track { stroke: var(--blue); }
+.row { user-select: none; -webkit-user-select: none; } .row .steps, .row .subs, .row .inline-edit { user-select: text; -webkit-user-select: text; }
 .ring .track { fill: none; stroke: var(--hairline); stroke-width: 1.6; }
 .ring .fill { fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; }
 .ring .check { fill: none; stroke: var(--on-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -953,7 +956,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       <span class="grip" data-grip title="Arrastar para reordenar" aria-hidden="true">${I.grip}</span>
       <span class="dot ${saude}" aria-hidden="true"></span>
       <span class="main"><span class="title"><span class="sr-only">${SAUDE[saude]}${sd.why ? ', ' + esc(sd.why) : ''}: </span>${esc(p.titulo) || '<em>Sem título</em>'} ${chips}${inc}</span>${sub}</span>
-      ${due}${ringHTML(p)}${I.chev}</div>`;
+      ${due}${canEdit ? `<button type="button" class="ring-btn" data-concluir="${esc(p.id)}" title="${p.etapa === 'concluido' ? 'Reabrir projeto' : 'Concluir projeto'}" aria-label="${p.etapa === 'concluido' ? 'Reabrir' : 'Concluir'} ${esc(p.titulo)}">${ringHTML(p)}</button>` : ringHTML(p)}${I.chev}</div>`;
   }
   function inlineEditHTML(p) {
     const id = 'inl-' + p.id;
@@ -1257,7 +1260,15 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     }
     const ck = e.target.closest('[data-chk]'); if (ck) { if (state.canWrite === false) return; const p0 = state.projects[ck.dataset.chk]; if (p0) { toggleStep(p0, Number(ck.dataset.si)); const again = document.querySelector(`[data-chk="${CSS.escape(ck.dataset.chk)}"][data-si="${ck.dataset.si}"]`); if (again) again.focus({ preventScroll: true }); } return; }
     const inl = e.target.closest('[data-inl]'); if (inl && state.canWrite !== false) { if (window.getSelection && String(window.getSelection()).length) return; const st = e.target.closest('[data-si]'); startInline(inl.dataset.inl, st ? Number(st.dataset.si) : null); return; }
-    const open = e.target.closest('[data-open]'); if (open) { openDrawer(open.dataset.open); return; }
+    // Bolinha de progresso: um clique conclui o projeto; clicar de novo (em Concluídos) reabre
+    const rc = e.target.closest('[data-concluir]'); if (rc) {
+      if (state.canWrite === false) return; const p0 = state.projects[rc.dataset.concluir]; if (!p0) return; const now = new Date().toISOString();
+      if (p0.etapa === 'concluido') { p0.etapa = 'em_andamento'; p0.etapaDesde = now; p0.concluidoEm = ''; showToast(`“${p0.titulo}” reaberto.`); }
+      else { p0.etapa = 'concluido'; p0.etapaDesde = now; p0.concluidoEm = now; showToast(`“${p0.titulo}” concluído. Para desfazer, clique na bolinha dele em Concluídos.`); }
+      persist(p0, true); return;
+    }
+    // Linha da pauta abre o projeto só com dois cliques (dblclick); um clique não faz nada
+    const open = e.target.closest('[data-open]'); if (open && !open.classList.contains('row')) { openDrawer(open.dataset.open); return; }
     const nw = e.target.closest('[data-new]'); if (nw) { showMenu(false); $('#btnNovo').focus(); novo(nw.dataset.new); return; }
     if (e.target.closest('#btnNovo')) { if (state.canWrite === false) return; showMenu($('#novoMenu').hidden); return; }
     if (e.target.closest('#drawerClose') || e.target.closest('#drawerDone') || e.target.id === 'drawerBg') { closeDrawer(); return; }
@@ -1460,6 +1471,12 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (!(e.target && e.target.closest && e.target.closest('.sub-form'))) return;
     const close = () => setTimeout(() => { const ae = document.activeElement; if (state.ui.subEdit && !(ae && ae.closest && ae.closest('.sub-form'))) endSubEdit(true); }, 0);
     if (pointerDown) document.addEventListener('pointerup', close, { once: true }); else close();
+  });
+  document.addEventListener('dblclick', e => {
+    const row = e.target.closest && e.target.closest('.row[data-open]'); if (!row) return;
+    if (e.target.closest('.inline-edit, .sub-form, .sub-add, [data-concluir], [data-sub-chk], [data-sub-rm], [data-grip], .steps.editable, [data-sub-edit], .none.editable')) return;
+    if (window.getSelection) window.getSelection().removeAllRanges(); // o duplo clique seleciona a palavra; limpa
+    openDrawer(row.dataset.open);
   });
   let pointerDown = false;
   document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('.inline-edit .fmt-bar')) e.preventDefault(); }); // mantém o foco no texto
