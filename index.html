@@ -353,7 +353,7 @@ section.block { margin-bottom: var(--section); }
 /* Pausada fora de "Estacionados": esmaecida, para não parecer prioridade */
 .row.paused { opacity: .55; } .row.paused:hover, .row.paused:focus-visible { opacity: .9; }
 section.block[data-sec="parked"] .row.paused { opacity: 1; }
-.row { display: grid; grid-template-columns: 12px 10px minmax(0, 1fr) auto 24px 14px; gap: 12px; align-items: center; width: 100%; padding: 12px 0; border: 0; border-top: 1px solid var(--rowline, var(--hairline)); background: transparent; cursor: default; text-align: left; color: var(--ink); transition: background .12s; }
+.row { display: grid; grid-template-columns: 12px 10px minmax(0, 1fr) auto 24px 24px; gap: 12px; align-items: center; width: 100%; padding: 12px 0; border: 0; border-top: 1px solid var(--rowline, var(--hairline)); background: transparent; cursor: default; text-align: left; color: var(--ink); transition: background .12s; }
 .frente-group .chip, .panel .chip { background: var(--glass-70); color: var(--ash); }
 .row:hover { background: var(--hover-wash); margin-inline: calc(-1 * var(--card-pad)); padding-inline: var(--card-pad); width: calc(100% + 2 * var(--card-pad)); }
 .row:focus-visible { outline-offset: -2px; }
@@ -397,6 +397,30 @@ section.block[data-sec="parked"] .row.paused { opacity: 1; }
 .row .ttl-edit svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .row:hover .ttl-edit, .row .ttl-edit:focus-visible { opacity: 1; } .row .ttl-edit:hover { color: var(--blue); }
 .row .title-input { flex: 1 1 240px; min-width: 0; max-width: 520px; font: inherit; font-weight: 600; border: 1px solid var(--blue); border-radius: 6px; padding: 2px 8px; background: var(--paper); color: var(--ink); }
+.row.compact { cursor: pointer; } .row .exp { display: inline-grid; place-items: center; color: var(--silver); } .row .exp svg { width: 12px; height: 12px; transition: transform .12s; } .row.expanded .exp svg { transform: rotate(90deg); }
+.row.compact.expanded { cursor: default; align-items: start; }
+.row .legacy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 4px; font-size: 13px; color: var(--fog); white-space: pre-wrap; }
+.row .legacy .lg-btn { border: 0; background: transparent; color: var(--blue); font-weight: 600; font-size: 13px; padding: 0; }
+/* Menu ⋯ da linha */
+.row-menu-btn { border: 0; background: transparent; width: 24px; height: 24px; padding: 0; border-radius: 6px; display: grid; place-items: center; color: var(--silver); }
+.row-menu-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.row:hover .row-menu-btn, .row-menu-btn[aria-expanded="true"] { color: var(--ash); }
+.row-menu-btn:hover, .row-menu-btn[aria-expanded="true"] { background: var(--paper); color: var(--blue); }
+#rowMenu { position: absolute; z-index: 40; width: 300px; max-width: calc(100vw - 16px); background: var(--paper); color: var(--ink); border-radius: 14px; box-shadow: var(--shadow-lg); padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.4; }
+#rowMenu:focus { outline: none; }
+#rowMenu .rm-head { display: flex; align-items: center; gap: 8px; }
+#rowMenu .rm-title { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#rowMenu .rm-x { border: 0; background: transparent; color: var(--ash); width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; padding: 0; } #rowMenu .rm-x:hover { background: var(--mist); color: var(--ink); }
+#rowMenu .rm-field { display: flex; flex-direction: column; gap: 4px; }
+#rowMenu .rm-field label, #rowMenu .rm-lbl { font-size: 12px; font-weight: 600; color: var(--ash); }
+#rowMenu input[data-rm-resp], #rowMenu select { border: 1px solid var(--field-edge); border-radius: var(--r-btn); padding: 6px 10px; min-height: 36px; background: var(--paper); color: var(--ink); width: 100%; }
+#rowMenu .rm-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+#rowMenu .rm-pill { border: 1px solid var(--field-edge); background: var(--paper); color: var(--ash); border-radius: var(--r-btn); padding: 5px 10px; font-size: 13px; line-height: 1.3; }
+#rowMenu .rm-pill:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
+#rowMenu .rm-pill[aria-pressed="true"] { border-color: var(--blue); color: var(--blue); font-weight: 600; cursor: default; opacity: 1; }
+#rowMenu .rm-check { display: flex; align-items: center; gap: 8px; cursor: pointer; } #rowMenu .rm-check input { width: 16px; height: 16px; margin: 0; flex: none; }
+#rowMenu .rm-del { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; border: 0; background: transparent; color: var(--crit-text); font-weight: 600; padding: 6px 8px; margin-left: -8px; border-radius: 6px; border-top: 0; }
+#rowMenu .rm-del:hover, #rowMenu .rm-del.arm { background: var(--danger-soft); }
 /* Adicionar projeto direto na área */
 .proj-add { display: block; width: 100%; margin-top: 6px; border: 1px dashed color-mix(in srgb, var(--ink) 28%, transparent); border-radius: 8px; padding: 8px 12px; font-size: 15px; background: transparent; color: var(--ink); }
 .proj-add::placeholder { color: var(--ash); opacity: 1; }
@@ -604,7 +628,6 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   <div id="content" role="tabpanel" aria-labelledby="tab-semana"></div>
 </main>
 
-<div id="drawerRoot"></div>
 
 <script>
 (function () {
@@ -675,7 +698,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   let collapsed = new Set(); try { collapsed = new Set(JSON.parse(localStorage.getItem('pautas.collapsed') || '[]')); } catch (x) {}
   const saveCollapsed = () => { try { localStorage.setItem('pautas.collapsed', JSON.stringify([...collapsed])); } catch (x) {} };
   const TG = '<button class="tg" type="button" aria-label="Recolher ou expandir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
-  const state = { projects: {}, metas: {}, notas: {}, meta: { _avisos: { itens: [] }, _tarefas: { texto: '' }, _ferias: { itens: [] }, _vitorias: { itens: [], arquivo: [] } }, ui: { vitForm: false, feriasEdit: null, avisosOpen: null, avisoForm: null, tarefasOpen: null, tarefasEdit: false, feriasForm: false, feriasFoto: null, searchOpen: false, notaDraft: null, moreOpen: false, cronoMes: null, inlineEdit: null, inlineOrig: '', subEdit: null, subAddFor: null, titleEdit: null }, view: 'semana', selected: null, db: null, canWrite: null, loaded: false, opener: null, q: '', resp: '', tag: '' };
+  const state = { projects: {}, metas: {}, notas: {}, meta: { _avisos: { itens: [] }, _tarefas: { texto: '' }, _ferias: { itens: [] }, _vitorias: { itens: [], arquivo: [] } }, ui: { vitForm: false, feriasEdit: null, avisosOpen: null, avisoForm: null, tarefasOpen: null, tarefasEdit: false, feriasForm: false, feriasFoto: null, searchOpen: false, notaDraft: null, moreOpen: false, cronoMes: null, inlineEdit: null, inlineOrig: '', subEdit: null, subAddFor: null, titleEdit: null, rowMenu: null, expanded: new Set() }, view: 'semana', selected: null, db: null, canWrite: null, loaded: false, opener: null, q: '', resp: '', tag: '' };
   const $ = (s, el) => (el || document).querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fr = id => FRENTES.find(f => f.id === id) || FRENTES[0];
@@ -905,7 +928,8 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   }
   async function remove(p) {
     delete state.projects[p.id];
-    if (state.selected === p.id) closeDrawer();
+    if (state.ui.rowMenu === p.id) closeRowMenu();
+    state.ui.expanded.delete(p.id);
     render();
     if (state.db) { try { await state.db.doc('projetos/' + p.id).delete(); } catch (e) { /* já refletido localmente */ } }
   }
@@ -959,7 +983,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     else if (state.view === 'notas') c.innerHTML = viewNotas();
     else c.innerHTML = viewConcluidos();
     fitSide();
-    if (state.selected && state.projects[state.selected]) renderDrawer(state.projects[state.selected], true);
+    if (state.ui.rowMenu) { if (state.projects[state.ui.rowMenu] && document.querySelector(`#content [data-menu="${CSS.escape(state.ui.rowMenu)}"]`)) placeRowMenu(); else closeRowMenu(); }
     const cards = [...c.querySelectorAll('[data-key]')].filter(el => !el.closest('.side')); const btn = $('#btnToggleAll');
     btn.hidden = !cards.length;
     if (cards.length) { const allClosed = cards.every(el => collapsed.has(el.dataset.key)); $('#toggleAllLabel').textContent = allClosed ? 'Expandir tudo' : 'Recolher tudo'; btn.setAttribute('aria-expanded', !allClosed); }
@@ -990,13 +1014,72 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const editing = canEdit && state.ui.inlineEdit === p.id;
     const steps = editing ? inlineEditHTML(p) : canEdit ? stepsHTML(p.proximoPasso, p.id) : stepsHTML(p.proximoPasso);
     const none = temPasso(p) || editing ? '' : canEdit ? `<span class="none editable" data-inl="${esc(p.id)}" title="Clique para escrever um comentário ou o status do projeto (tarefas vão no campo Nova tarefa)"><svg class="ic-msg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Escrever comentário / status</span>` : '<span class="none">Sem comentários / status</span>';
-    const sub = hideWho ? '' : compact ? `<span class="sub"><span class="who">${esc(p.responsavel)}</span></span>` : `${none ? `<span class="sub">${none}</span>` : ''}${steps}${subsHTML(p, canEdit)}`;
-    return `<div class="row${p.etapa === 'pausado' ? ' paused' : ''}" data-open="${esc(p.id)}" tabindex="0" aria-label="${esc(p.titulo || 'Sem título')}. Enter abre o projeto">
+    const aberto = !!compact && state.ui.expanded.has(p.id), full = !compact || aberto;
+    const legacy = String(p.notas || '').trim() ? `<span class="legacy"><span class="lg-txt"><b>Comentário antigo:</b> ${esc(p.notas.trim())}</span>${canEdit ? `<button type="button" class="lg-btn" data-legacy-move="${esc(p.id)}" title="Junta este texto aos comentários do projeto">Mover para comentários</button>` : ''}</span>` : '';
+    const sub = hideWho ? '' : (compact ? `<span class="sub"><span class="who">${esc(p.responsavel)}</span></span>` : '') + (full ? `${none ? `<span class="sub">${none}</span>` : ''}${steps}${subsHTML(p, canEdit)}${legacy}` : '');
+    return `<div class="row${p.etapa === 'pausado' ? ' paused' : ''}${compact ? ' compact' : ''}${aberto ? ' expanded' : ''}" data-open="${esc(p.id)}" tabindex="0" ${compact ? `data-expand="${esc(p.id)}" aria-expanded="${aberto}" title="${aberto ? '' : 'Clique para ver comentários e tarefas'}" aria-label="${esc(p.titulo || 'Sem título')}. Enter ${aberto ? 'recolhe' : 'mostra comentários e tarefas'}"` : `aria-label="${esc(p.titulo || 'Sem título')}"`}>
       <span class="grip" data-grip title="Arrastar para reordenar" aria-hidden="true">${I.grip}</span>
       <span class="dot ${saude}" aria-hidden="true"></span>
-      <span class="main"><span class="title"><span class="sr-only">${SAUDE[saude]}${sd.why ? ', ' + esc(sd.why) : ''}: </span>${canEdit && state.ui.titleEdit === p.id ? `<input class="title-input" data-title-input="${esc(p.id)}" value="${esc(p.titulo)}" aria-label="Nome do projeto">` : `<span class="ttl">${esc(p.titulo) || '<em>Sem título</em>'}</span>${canEdit ? `<button type="button" class="ttl-edit" data-title-edit="${esc(p.id)}" aria-label="Renomear ${esc(p.titulo)}" title="Renomear">${I.pencil}</button>` : ''}`} ${chips}${inc}</span>${sub}</span>
-      ${due}${canEdit ? `<button type="button" class="ring-btn" data-concluir="${esc(p.id)}" title="${p.etapa === 'concluido' ? 'Reabrir projeto' : 'Concluir projeto'}" aria-label="${p.etapa === 'concluido' ? 'Reabrir' : 'Concluir'} ${esc(p.titulo)}">${ringHTML(p)}</button>` : ringHTML(p)}${I.chev}</div>`;
+      <span class="main"><span class="title"><span class="sr-only">${SAUDE[saude]}${sd.why ? ', ' + esc(sd.why) : ''}: </span>${canEdit && state.ui.titleEdit === p.id ? `<input class="title-input" data-title-input="${esc(p.id)}" value="${esc(p.titulo)}" aria-label="Nome do projeto">` : `<span class="ttl">${esc(p.titulo) || '<em>Sem título</em>'}</span>${compact ? `<span class="exp" aria-hidden="true">${I.chev}</span>` : ''}${canEdit ? `<button type="button" class="ttl-edit" data-title-edit="${esc(p.id)}" aria-label="Renomear ${esc(p.titulo)}" title="Renomear">${I.pencil}</button>` : ''}`} ${chips}${inc}</span>${sub}</span>
+      ${due}${canEdit ? `<button type="button" class="ring-btn" data-concluir="${esc(p.id)}" title="${p.etapa === 'concluido' ? 'Reabrir projeto' : 'Concluir projeto'}" aria-label="${p.etapa === 'concluido' ? 'Reabrir' : 'Concluir'} ${esc(p.titulo)}">${ringHTML(p)}</button>` : ringHTML(p)}${canEdit ? `<button type="button" class="row-menu-btn" data-menu="${esc(p.id)}" aria-haspopup="dialog" aria-expanded="${state.ui.rowMenu === p.id}" aria-label="Mais ações de ${esc(p.titulo)}" title="Mais ações: responsável, mover, track de dias, excluir">${DOTS}</button>` : '<span></span>'}</div>`;
   }
+  // ---------- Menu ⋯ da linha: o que é raro (responsável, mover, track de dias, excluir) ----------
+  const DOTS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
+  const secDe = p => p.etapa === 'concluido' ? 'done' : isParked(p) ? 'parked' : ({ agora: 'agora', proximo: 'fila', depois: 'backlog' })[p.horizonte] || 'fila';
+  function rowMenuHTML(p) {
+    const sec = secDe(p);
+    const pill = (attr, val, label, on, title) => `<button type="button" class="rm-pill" ${attr}="${esc(val)}" aria-pressed="${on}"${on ? ' disabled' : ''}${title ? ` title="${esc(title)}"` : ''}>${label}</button>`;
+    const nomes = [...new Set(allRaw().map(x => String(x.responsavel || '').trim()).concat(FRENTES.map(f => f.lider)).filter(Boolean))].sort();
+    const dT = diasAtivo(p);
+    return `<div class="rm-head"><span class="rm-title">${esc(p.titulo || 'Sem título')}</span><button type="button" class="rm-x" data-rm-close aria-label="Fechar">${I.x}</button></div>
+      <div class="rm-field"><label for="rmResp">Responsável</label><input id="rmResp" data-rm-resp value="${esc(p.responsavel || '')}" list="rmRespList" autocomplete="off"><datalist id="rmRespList">${nomes.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
+      <div class="rm-field"><span class="rm-lbl">Mover para</span><div class="rm-pills">${[['agora', 'Prioridade'], ['fila', 'Na fila'], ['backlog', 'Backlog'], ['parked', 'Estacionado']].map(([k, t]) => pill('data-rm-sec', k, t, k === sec)).join('')}</div></div>
+      <div class="rm-field"><span class="rm-lbl">Área</span><div class="rm-pills">${FRENTES.map(f => pill('data-rm-area', f.id, f.curto, f.id === p.frente, f.nome)).join('')}</div></div>
+      <label class="rm-check"><input type="checkbox" data-rm-track ${p.acompanhar ? 'checked' : ''}><span>Track de dias${p.acompanhar ? `: ${dT === 0 ? 'ativo desde hoje' : `ativo há ${dT} dia${dT === 1 ? '' : 's'}`}` : ' (conta há quantos dias está ativo)'}</span></label>
+      ${MOSTRAR_METAS ? `<div class="rm-field"><label for="rmMeta">Meta que este projeto move</label><select id="rmMeta" data-rm-meta><option value="">Nenhuma</option>${METAS_GRUPOS.map(g => { const ms = metasAll().filter(m => m.grupo === g.id); return ms.length ? `<optgroup label="${esc(g.nome)}">${ms.map(m => `<option value="${esc(m.id)}" ${m.id === p.meta ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></div>` : ''}
+      <button type="button" class="rm-del" data-rm-del>${I.trash}<span>Excluir projeto</span></button>`;
+  }
+  function placeRowMenu() {
+    const m = document.getElementById('rowMenu'); const btn = state.ui.rowMenu && document.querySelector(`#content [data-menu="${CSS.escape(state.ui.rowMenu)}"]`); if (!m || !btn) return;
+    const r = btn.getBoundingClientRect(), mh = m.offsetHeight, mw = m.offsetWidth;
+    const below = r.bottom + 6 + mh <= window.innerHeight || r.top - 6 - mh < 0;
+    m.style.top = Math.max(8, (below ? r.bottom + 6 : r.top - 6 - mh) + window.scrollY) + 'px';
+    m.style.left = Math.max(8, Math.min(r.right - mw, document.documentElement.clientWidth - mw - 8) + window.scrollX) + 'px';
+  }
+  function openRowMenu(id, focusSel) {
+    const p = state.projects[id]; if (!p || state.canWrite === false) return;
+    let m = document.getElementById('rowMenu'); if (!m) { m = document.createElement('div'); m.id = 'rowMenu'; m.setAttribute('role', 'dialog'); m.tabIndex = -1; document.body.appendChild(m); }
+    m.setAttribute('aria-label', 'Ações de ' + (p.titulo || 'projeto')); m.innerHTML = rowMenuHTML(p);
+    state.ui.rowMenu = id; document.querySelectorAll('#content [data-menu]').forEach(b => b.setAttribute('aria-expanded', b.dataset.menu === id));
+    placeRowMenu(); const f = focusSel ? m.querySelector(focusSel) : m; if (f) f.focus({ preventScroll: true });
+    if (m.scrollIntoView) m.scrollIntoView({ block: 'nearest' });
+  }
+  // O responsável é gravado ao sair do campo; fechar o menu no meio da digitação não pode perder o texto
+  function commitRowResp() {
+    const id = state.ui.rowMenu, p = id && state.projects[id], el = document.querySelector('#rowMenu [data-rm-resp]'); if (!p || !el || state.canWrite === false) return;
+    const v = el.value.trim(); if (v !== String(p.responsavel || '').trim()) { p.responsavel = v; persist(p, true); }
+  }
+  function closeRowMenu(refocus) {
+    const id = state.ui.rowMenu; if (!id) return; commitRowResp();
+    state.ui.rowMenu = null; const m = document.getElementById('rowMenu'); if (m) m.remove();
+    document.querySelectorAll('#content [data-menu]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    if (refocus) { const b = document.querySelector(`#content [data-menu="${CSS.escape(id)}"]`); if (b) b.focus({ preventScroll: true }); }
+  }
+  function rowMenuClick(e) {
+    const id = state.ui.rowMenu, p = state.projects[id]; if (!p) { closeRowMenu(); return; }
+    if (e.target.closest('[data-rm-close]')) { closeRowMenu(true); return; }
+    if (state.canWrite === false) return;
+    const sc = e.target.closest('[data-rm-sec]'); if (sc) { commitRowResp(); if (applySection(p, sc.dataset.rmSec) === false) return; closeRowMenu(); persist(p, true); showToast(`“${p.titulo}” foi para ${sc.textContent}.`); return; }
+    const ar = e.target.closest('[data-rm-area]'); if (ar) { commitRowResp(); const f = fr(ar.dataset.rmArea); p.frente = f.id; closeRowMenu(); persist(p, true); showToast(`“${p.titulo}” foi para ${f.nome}.`); return; }
+    if (e.target.matches && e.target.matches('[data-rm-track]')) { commitRowResp(); p.acompanhar = e.target.checked; if (p.acompanhar) p.acompanharDesde = new Date().toISOString(); persist(p, true); openRowMenu(id, '[data-rm-track]'); return; }
+    const del = e.target.closest('[data-rm-del]'); if (del) { if (!del.dataset.arm) { del.dataset.arm = '1'; del.classList.add('arm'); del.querySelector('span').textContent = 'Confirmar: excluir de vez'; return; } state.ui.rowMenu = null; const m = document.getElementById('rowMenu'); if (m) m.remove(); remove(p); showToast(`“${p.titulo}” excluído.`); return; }
+  }
+  document.addEventListener('change', e => {
+    if (!(e.target.closest && e.target.closest('#rowMenu'))) return;
+    if (e.target.dataset.rmResp != null) commitRowResp();
+    if (e.target.dataset.rmMeta != null && state.canWrite !== false) { const p = state.projects[state.ui.rowMenu]; if (p) { p.meta = e.target.value; persist(p, true); } }
+  });
+  window.addEventListener('resize', () => { if (state.ui.rowMenu) placeRowMenu(); });
   function endTitleEdit(save, refocus) {
     const id = state.ui.titleEdit; if (!id) return; state.ui.titleEdit = null;
     const p = state.projects[id]; const el = document.querySelector(`[data-title-input="${CSS.escape(id)}"]`);
@@ -1204,57 +1287,6 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
-  // ---------- Gaveta de edição ----------
-  function openDrawer(id) { state.selected = id; state.ui.moreOpen = false; state.ui.agoraPendente = null; state.opener = document.activeElement; document.body.classList.add('has-drawer'); renderDrawer(state.projects[id], false); }
-  const isBlank = p => p && !String(p.titulo || '').trim() && !String(p.proximoPasso || '').trim() && !String(p.notas || '').trim() && !(p.tags && p.tags.length);
-  // Projeto novo abre enxuto (nome, responsável, frente, próximo passo e subtarefas); o resto fica em "Mais detalhes"
-  const temDetalhes = p => p.horizonte !== 'proximo' || !!(p.meta || String(p.notas || '').trim() || p.acompanhar);
-  function closeDrawer() {
-    const cur = state.selected && state.projects[state.selected];
-    if (cur && state.canWrite !== false) { const n0 = cur.subtarefas.length; migrarChecklist(cur); if (cur.subtarefas.length !== n0) persist(cur, true, true); }
-    if (cur && isBlank(cur) && state.canWrite !== false) { state.selected = null; $('#drawerRoot').innerHTML = ''; document.body.classList.remove('has-drawer'); remove(cur); return; }
-    state.selected = null; $('#drawerRoot').innerHTML = ''; document.body.classList.remove('has-drawer');
-    const o = state.opener; state.opener = null;
-    if (o && document.contains(o)) o.focus(); else { const r = $('.row'); if (r) r.focus(); }
-  }
-  const saudeLineHTML = p => { const sd = saudeInfo(p); return `<span class="dot ${sd.s}" aria-hidden="true"></span><b>${SAUDE[sd.s]}</b>${sd.why ? `<span class="why">, ${esc(sd.why)}</span>` : ''}`; };
-  function renderDrawer(p, keepFocus) {
-    const root = $('#drawerRoot');
-    if (keepFocus && root.firstChild && document.activeElement && root.contains(document.activeElement)) return;
-    const f = fr(p.frente);
-    const faltas = agoraFaltas(p);
-    const regra = !faltas.length ? '' : p.horizonte === 'agora' ? `<div class="rule warn" id="agoraRegra">Incompleto para Agora. Falta: ${esc(faltas.join(', '))}.</div>` : `<div class="rule" id="agoraRegra">Para entrar em Agora: próximo passo, responsável e data da próxima entrega.</div>`;
-    const seg = (name, opts, cur, label) => `<div class="seg" role="group" aria-label="${label}" data-seg="${name}">${Object.keys(opts).map(k => `<button type="button" data-val="${k}" aria-pressed="${cur === k}">${opts[k]}</button>`).join('')}</div>`;
-    root.innerHTML = `<button class="drawer-bg" id="drawerBg" type="button" aria-label="Fechar" tabindex="-1"></button>
-      <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-        <div class="drawer-head" style="--fc:${f.cor};--fct:${f.ink}"><span class="fchip">${f.nome}</span><span class="spacer"></span><button class="btn quiet" type="button" id="drawerClose">${I.x}<span>Fechar</span></button></div>
-        <div class="drawer-body">
-          <h2 class="sr-only" id="drawerTitle">${p.titulo ? 'Editar ' + esc(p.titulo) : 'Novo projeto'}</h2>
-          <div class="field"><input class="big" id="f-titulo" data-f="titulo" value="${esc(p.titulo)}" placeholder="Nome do projeto" aria-label="Nome do projeto"></div>
-          <div class="grid2">
-            <div class="field"><label for="f-resp">Responsável</label><input id="f-resp" data-f="responsavel" value="${esc(p.responsavel)}"></div>
-  <div class="field"><label for="f-frente">Frente</label><select id="f-frente" data-f="frente">${FRENTES.map(x => `<option value="${x.id}" ${x.id === p.frente ? 'selected' : ''}>${x.nome}</option>`).join('')}</select></div>
-          </div>
-          <div class="field"><label for="f-next">Comentários gerais &amp; status</label>${fmtBar('f-next', false)}<textarea id="f-next" class="next" data-f="proximoPasso" rows="${Math.min(10, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}">${esc(p.proximoPasso)}</textarea></div>
-          <div class="field"><label>Tarefas</label>${subsHTML(p, state.canWrite !== false)}</div>
-          <div class="field more ${state.ui.moreOpen || temDetalhes(p) ? '' : 'collapsed'}" id="moreField"><button class="btn reveal" type="button" id="moreToggle">${I.plus}<span>Mais detalhes: horizonte, track de dias e meta</span></button><div class="more-body">
-          <div class="field"><label>Horizonte</label>${seg('horizonte', HORIZ, p.horizonte, 'Horizonte')}</div>
-          <div class="field"><label>Track de dias</label>
-            <label class="check-line"><input type="checkbox" id="f-acomp" data-f="acompanhar" ${p.acompanhar ? 'checked' : ''}><span>${p.acompanhar ? `Contando: ${diasAtivo(p) === 0 ? 'ativo desde hoje' : `ativo há ${diasAtivo(p)} dia${diasAtivo(p) === 1 ? '' : 's'}`}, desde ${new Date(p.acompanharDesde || p.etapaDesde || p.atualizadoEm).toLocaleDateString('pt-BR')}` : 'Contar há quantos dias o projeto está ativo (a partir de hoje)'}</span></label></div>
-          <div class="field"><label for="f-meta">Meta que este projeto move</label><select id="f-meta" data-f="meta"><option value="">Nenhuma</option>${METAS_GRUPOS.map(g => { const ms = metasAll().filter(m => m.grupo === g.id); return ms.length ? `<optgroup label="${esc(g.nome)}">${ms.map(m => `<option value="${esc(m.id)}" ${m.id === p.meta ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></div>
-          ${String(p.notas || '').trim() ? `<div class="field" id="notasField"><label for="f-notas">Comentários (campo antigo)</label><textarea id="f-notas" data-f="notas">${esc(p.notas)}</textarea><div class="meta-line">Este campo saiu dos projetos. Passe o que importa para Comentários gerais &amp; status e apague daqui; vazio, ele some.</div></div>` : ''}
-          </div></div>
-          <div class="meta-line">Atualizado ${p.atualizadoEm ? new Date(p.atualizadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'}${p.concluidoEm ? ', concluído ' + new Date(p.concluidoEm).toLocaleDateString('pt-BR') : ''}</div>
-        </div>
-        <div class="drawer-foot"><span class="savestate" id="saveState" role="status" aria-live="polite">${state.canWrite === false ? 'Somente leitura' : 'Salvo automaticamente'}</span>
-          <button class="btn danger" type="button" id="btnExcluir">${I.trash}<span>Excluir</span></button>
-          ${p.etapa !== 'concluido' ? `<button class="btn done" type="button" id="btnConcluir" title="Use só quando o projeto terminar. As alterações já são salvas sozinhas.">${I.check}<span>Projeto concluído</span></button>` : `<button class="btn" type="button" id="btnReabrir">${I.undo}<span>Reabrir projeto</span></button>`}
-          <button class="btn primary" type="button" id="drawerDone">Fechar</button></div>
-      </aside>`;
-    if (state.canWrite === false) root.querySelectorAll('input,select,textarea,.seg button').forEach(el => { el.disabled = true; });
-    if (!keepFocus) { const t = $('#f-titulo'); if (t && !p.titulo && state.canWrite !== false) t.focus(); else $('#drawerClose').focus(); }
-  }
-
   // ---------- Eventos ----------
   function selectTab(tab) {
     state.view = tab.dataset.view;
@@ -1264,6 +1296,9 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   }
   document.addEventListener('click', e => {
     if (drag.suppressClick) { drag.suppressClick = false; e.preventDefault(); return; }
+    const mb = e.target.closest('[data-menu]'); if (mb) { const id = mb.dataset.menu; if (state.ui.rowMenu === id) closeRowMenu(true); else { closeRowMenu(); openRowMenu(id); } return; }
+    if (e.target.closest('#rowMenu')) { rowMenuClick(e); return; }
+    if (state.ui.rowMenu) closeRowMenu();
     if (!e.target.closest('#respWrap') && !$('#respMenu').hidden) showResp(false);
     const rp = e.target.closest('[data-resp]'); if (rp) { state.resp = rp.dataset.resp; showResp(false); render(); $('#respBtn').focus(); return; }
     if (e.target.closest('#respBtn')) { showResp($('#respMenu').hidden); return; }
@@ -1322,20 +1357,14 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       else { p0.etapa = 'concluido'; p0.etapaDesde = now; p0.concluidoEm = now; showToast(`“${p0.titulo}” concluído. Para desfazer, clique na bolinha dele em Concluídos.`); }
       persist(p0, true); return;
     }
-    // Linha da pauta abre o projeto só com dois cliques (dblclick); um clique não faz nada
-    const open = e.target.closest('[data-open]'); if (open && !open.classList.contains('row')) { openDrawer(open.dataset.open); return; }
-    if (e.target.closest('#drawerClose') || e.target.closest('#drawerDone') || e.target.id === 'drawerBg') { closeDrawer(); return; }
+    const lg = e.target.closest('[data-legacy-move]'); if (lg) { if (state.canWrite === false) return; const p0 = state.projects[lg.dataset.legacyMove]; if (!p0) return; p0.proximoPasso = [p0.proximoPasso, p0.notas].map(v => String(v || '').trim()).filter(Boolean).join('\n'); p0.notas = ''; persist(p0, true); return; }
+    // Na fila, Backlog e Concluídos a linha é compacta: um clique nela abre ali mesmo os comentários e as tarefas
+    const exr = e.target.closest('.row[data-expand]'); if (exr && !e.target.closest('button, input, textarea, .steps, .subs, .inline-edit, .legacy, .none.editable')) {
+      if (window.getSelection && String(window.getSelection()).length) return;
+      const id = exr.dataset.expand; if (state.ui.expanded.has(id)) state.ui.expanded.delete(id); else state.ui.expanded.add(id);
+      render(); const again = document.querySelector(`.row[data-open="${CSS.escape(id)}"]`); if (again) again.focus({ preventScroll: true }); return;
+    }
     if (e.target.closest('#btnCopiar')) { copiarResumo($('#copiarLabel')); return; }
-    const p = state.selected && state.projects[state.selected]; if (!p) return;
-    if (state.canWrite === false) return;
-    const sb = e.target.closest('.seg button'); if (sb) {
-      if (sb.parentElement.dataset.seg === 'horizonte' && sb.dataset.val === 'agora' && p.horizonte !== 'agora' && !podeEntrarAgora(p)) { state.ui.agoraPendente = p.id; const first = { 'comentários / status': '#f-next', 'responsável': '#f-resp' }[agoraFaltas(p)[0]]; const el = first && $(first); if (el) el.focus(); return; }
-      p[sb.parentElement.dataset.seg] = sb.dataset.val; persist(p, true); if (sb.dataset.val === 'agora') avisarWip(p); renderDrawer(p, false); const again = document.querySelector(`[data-seg="${sb.parentElement.dataset.seg}"] [data-val="${sb.dataset.val}"]`); if (again) again.focus(); return; }
-    const bc = e.target.closest('#btnConcluir'); if (bc) { if (bc.dataset.arm) { p.etapa = 'concluido'; p.etapaDesde = new Date().toISOString(); p.concluidoEm = p.etapaDesde; persist(p, true); renderDrawer(p, false); } else { bc.dataset.arm = '1'; bc.querySelector('span').textContent = 'Confirmar: projeto terminou'; } return; }
-    if (e.target.closest('#btnReabrir')) { p.etapa = 'em_andamento'; p.etapaDesde = new Date().toISOString(); p.concluidoEm = ''; persist(p, true); renderDrawer(p, false); return; }
-    const ex = e.target.closest('#btnExcluir'); if (ex) { if (ex.dataset.arm) { remove(p); } else { ex.dataset.arm = '1'; ex.querySelector('span').textContent = 'Confirmar exclusão'; } return; }
-    if (e.target.closest('#notasToggle')) { $('#notasField').classList.remove('collapsed'); $('#f-notas').focus(); return; }
-    if (e.target.closest('#moreToggle')) { state.ui.moreOpen = true; $('#moreField').classList.remove('collapsed'); const h = $('[data-seg="horizonte"] [aria-pressed="true"]'); if (h) h.focus(); return; }
   });
   // Scorecard
   document.addEventListener('click', e => {
@@ -1433,27 +1462,11 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (e.target.id === 'q') { state.q = e.target.value; render(); return; }
     if (e.target.dataset.meta === 'tarefas') { if (state.canWrite === false) return; state.meta._tarefas.texto = e.target.value; persistMeta('_tarefas', false); return; }
     if (e.target.dataset.inline != null) { if (state.canWrite === false) return; const pi = state.projects[e.target.dataset.inline]; if (!pi) return; pi.proximoPasso = e.target.value; e.target.rows = Math.min(12, Math.max(3, e.target.value.split('\n').length + 1)); persist(pi, false); return; }
-    const p = state.selected && state.projects[state.selected]; if (!p || state.canWrite === false) return;
-    const f = e.target.dataset.f;
-    if (f) {
-      if (f === 'tags') p.tags = e.target.value.split(',').map(s => s.trim()).filter(Boolean);
-      else if (f === 'aguardando') { const v = e.target.value; const had = String(p.aguardando || '').trim(); if (!v.trim()) { p.aguardando = ''; p.aguardandoDesde = ''; } else { if (!had) p.aguardandoDesde = new Date().toISOString(); p.aguardando = v; } }
-      else if (f === 'etapa') { if (e.target.value !== p.etapa) p.etapaDesde = new Date().toISOString(); p.etapa = e.target.value; }
-      else if (f === 'acompanhar') { p.acompanhar = e.target.checked; if (p.acompanhar) p.acompanharDesde = new Date().toISOString(); persist(p, true); renderDrawer(p, false); $('#f-acomp').focus(); return; }
-      else p[f] = e.target.value;
-      if (f === 'frente') { persist(p, true); renderDrawer(p, false); $('#f-frente').focus(); return; }
-      if (f === 'etapa') { if (p.etapa === 'concluido') p.concluidoEm = p.concluidoEm || new Date().toISOString(); else p.concluidoEm = ''; persist(p, true); renderDrawer(p, false); $('#f-etapa').focus(); return; }
-      if (e.target.tagName === 'TEXTAREA' && e.target.classList.contains('next')) { e.target.rows = Math.min(10, Math.max(3, e.target.value.split('\n').length + 1)); }
-      if (f === 'proximoPasso' || f === 'marco' || f === 'prazo' || f === 'aguardando') { const sl = $('#saudeLine'); if (sl) sl.innerHTML = saudeLineHTML(p); }
-      // Tentou "Agora" antes de completar os campos: entra sozinha quando o último for preenchido
-      if (state.ui.agoraPendente === p.id && p.horizonte !== 'agora' && agoraCompleto(p)) { state.ui.agoraPendente = null; p.horizonte = 'agora'; document.querySelectorAll('[data-seg="horizonte"] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.val === 'agora')); const r = $('#agoraRegra'); if (r) r.remove(); showToast('Campos completos: a pauta entrou em Prioridade.'); persist(p, true); avisarWip(p); return; }
-      if (f === 'proximoPasso' || f === 'responsavel' || f === 'marco') { const r = $('#agoraRegra'); const fl = agoraFaltas(p); if (r) { if (!fl.length) r.remove(); else r.textContent = p.horizonte === 'agora' ? `Incompleto para Agora. Falta: ${fl.join(', ')}.` : 'Para entrar em Agora: próximo passo, responsável e data da próxima entrega.'; } }
-      persist(p, false); return;
-    }
   });
   function showTag(on) { const m = $('#tagMenu'), b = $('#tagBtn'); m.hidden = !on; b.setAttribute('aria-expanded', on); if (on) { const cur = m.querySelector('[aria-checked="true"]') || m.querySelector('button'); if (cur) cur.focus(); } }
   function showResp(on) { const m = $('#respMenu'), b = $('#respBtn'); m.hidden = !on; b.setAttribute('aria-expanded', on); if (on) { const cur = m.querySelector('[aria-checked="true"]') || m.querySelector('button'); if (cur) cur.focus(); } }
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && state.ui.rowMenu) { e.preventDefault(); closeRowMenu(true); return; }
     if (e.key === 'Escape' && !$('#respMenu').hidden) { showResp(false); $('#respBtn').focus(); return; }
     if (e.key === 'Escape' && !$('#tagMenu').hidden) { showTag(false); $('#tagBtn').focus(); return; }
     if (e.key === 'Escape' && e.target.id === 'q') { state.q = ''; e.target.value = ''; state.ui.searchOpen = false; render(); $('#btnSearch').focus(); return; }
@@ -1505,8 +1518,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       }
       return;
     }
-    if (e.key === 'Escape' && state.selected) { closeDrawer(); return; }
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('row') && e.target.dataset.open) { e.preventDefault(); openDrawer(e.target.dataset.open); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('row') && e.target.dataset.expand) { e.preventDefault(); const id = e.target.dataset.expand; if (state.ui.expanded.has(id)) state.ui.expanded.delete(id); else state.ui.expanded.add(id); render(); const again = document.querySelector(`.row[data-open="${CSS.escape(id)}"]`); if (again) again.focus({ preventScroll: true }); return; }
     // Alt+seta: move a pauta na lista
     const rowEl = e.target.closest && e.target.closest('.row');
     if (rowEl && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && state.canWrite !== false) {
@@ -1523,15 +1535,6 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       if (e.key === 'ArrowRight') i = (i + 1) % tabs.length; else if (e.key === 'ArrowLeft') i = (i - 1 + tabs.length) % tabs.length; else if (e.key === 'Home') i = 0; else i = tabs.length - 1;
       e.preventDefault(); tabs[i].focus(); selectTab(tabs[i]); return;
     }
-    // Gaveta: foco fica dentro do diálogo
-    if (e.key === 'Tab' && state.selected) {
-      const d = $('.drawer'); if (!d) return;
-      const foc = [...d.querySelectorAll('button,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.offsetParent !== null);
-      if (!foc.length) return;
-      const first = foc[0], last = foc[foc.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
   });
   document.addEventListener('focusout', e => {
     const wrap = e.target && e.target.closest && e.target.closest('.inline-edit'); if (!wrap) return;
@@ -1543,12 +1546,6 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (!(e.target && e.target.closest && e.target.closest('.sub-form'))) return;
     const close = () => setTimeout(() => { const ae = document.activeElement; if (state.ui.subEdit && !(ae && ae.closest && ae.closest('.sub-form'))) endSubEdit(true); }, 0);
     if (pointerDown) document.addEventListener('pointerup', close, { once: true }); else close();
-  });
-  document.addEventListener('dblclick', e => {
-    const row = e.target.closest && e.target.closest('.row[data-open]'); if (!row) return;
-    if (e.target.closest('.inline-edit, .sub-form, .sub-add, .title-input, [data-title-edit], [data-concluir], [data-sub-chk], [data-sub-rm], [data-sub-plus], [data-grip], .steps.editable, [data-sub-edit], .none.editable')) return;
-    if (window.getSelection) window.getSelection().removeAllRanges(); // o duplo clique seleciona a palavra; limpa
-    openDrawer(row.dataset.open);
   });
   document.addEventListener('focusout', e => {
     const el = e.target; if (subsBlur || !(el && el.dataset && el.dataset.subAdd != null && el.dataset.parent != null)) return;
