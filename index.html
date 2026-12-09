@@ -420,7 +420,7 @@ section.block[data-sec="parked"] .row.paused { opacity: 1; }
 .sub-item .sub-rm, .sub-item .sub-plus { flex: none; border: 0; background: transparent; color: var(--silver); padding: 2px 4px; border-radius: 4px; font-size: 12px; opacity: 0; display: inline-flex; align-items: center; }
 .sub-item .sub-rm svg, .sub-item .sub-plus svg { width: 12px; height: 12px; }
 .sub-item .sub-plus:hover { color: var(--blue); } .sub-item .sub-rm:hover { color: var(--crit-text); }
-.sub-item.child, .sub-form.child { margin-left: 18px; } .sub-add.child { margin-left: 17px; width: calc(100% - 23px); max-width: 397px; border-color: var(--hairline); background: var(--paper); }
+.sub-item.child, .sub-form.child { margin-left: 18px; } .sub-add.child { margin-left: 17px; width: calc(100% - 23px); max-width: 397px; border: 1px solid var(--hairline); background: var(--paper); padding-left: 8px; font-weight: 400; } .sub-add.child::placeholder { font-weight: 400; color: var(--silver); }
 .sub-item.child .txt { color: var(--ash); } .sub-item.child.done .txt { color: var(--fog); }
 .sub-item:hover .sub-rm, .sub-item:hover .sub-plus, .sub-item .sub-rm:focus-visible, .sub-item .sub-plus:focus-visible, .sub-item .sub-rm.arm { opacity: 1; }
 .sub-item .sub-rm.arm { color: var(--crit-text); font-weight: 600; }
@@ -429,13 +429,13 @@ section.block[data-sec="parked"] .row.paused { opacity: 1; }
 .sub-form input { border: 1px solid var(--field-edge); border-radius: 6px; padding: 4px 8px; font-size: 14px; background: var(--paper); color: var(--ink); min-height: 32px; }
 .sub-form input[data-sf="texto"] { flex: 1 1 220px; border-color: var(--blue); }
 .sub-form input[data-sf="responsavel"] { width: 120px; }
-.sub-add { margin-top: 2px; width: 100%; max-width: 420px; border: 1px solid transparent; border-radius: 6px; padding: 3px 6px; margin-inline: -6px; font-size: 14px; background: transparent; color: var(--ink); }
-.sub-add::placeholder { color: var(--silver); }
-.row:not(:hover) .sub-add:not(:focus)::placeholder { color: transparent; }
-.sub-add:hover { border-color: var(--hairline); background: var(--paper); }
-.sub-add:focus { border-color: var(--blue); background: var(--paper); outline: none; }
-.drawer .subs .sub-add::placeholder { color: var(--silver); }
-.field .subs input { min-height: 32px; } .field .subs .sub-add { width: 100%; max-width: none; border: 1px solid var(--hairline); padding: 4px 8px; margin-inline: 0; }
+/* Campo de nova tarefa: sempre visível, com cara de tarefa (caixinha), para não ser confundido com o comentário / status */
+.sub-add { margin-top: 4px; width: 100%; max-width: 420px; border: 1px dashed color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 6px; padding: 5px 8px 5px 29px; margin-inline: -6px; font-size: 14px; font-weight: 600; color: var(--ink); background: var(--glass-70, transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='14' height='14' rx='3' fill='none' stroke='%237d8591' stroke-width='1.5'/%3E%3Cpath d='M8 4.8v6.4M4.8 8h6.4' stroke='%237d8591' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 6px center / 15px 15px; }
+.sub-add::placeholder { color: var(--ash); opacity: 1; font-weight: 600; }
+.sub-add:hover { border-color: var(--blue); background-color: var(--paper); }
+.sub-add:focus { border-style: solid; border-color: var(--blue); background-color: var(--paper); outline: none; font-weight: 400; }
+.sub-add:focus::placeholder { color: var(--silver); font-weight: 400; }
+.field .subs input { min-height: 32px; } .field .subs .sub-add { width: 100%; max-width: none; margin-inline: 0; } .field .subs .sub-add.child { width: calc(100% - 17px); }
 .field .subs .sub-form input[data-sf="texto"] { width: auto; } .field .subs .sub-form input[data-sf="responsavel"] { width: 120px; } .field .subs .sub-form input[type="date"] { width: auto; }
 /* Próximo passo editável direto na linha */
 .row .steps.editable { cursor: text; border-radius: 6px; margin-inline: -6px; padding: 2px 6px; transition: background .12s, box-shadow .12s; }
@@ -443,7 +443,9 @@ section.block[data-sec="parked"] .row.paused { opacity: 1; }
 .row .steps .box.tick { padding: 0; background: transparent; cursor: pointer; }
 .row .steps .step.done .box.tick { background: var(--blue); }
 .row .steps .box.tick:hover { border-color: var(--blue); }
-.row .none.editable { cursor: text; text-decoration: underline dotted; text-underline-offset: 3px; }
+.row .none.editable { cursor: text; display: inline-flex; align-items: center; gap: 6px; font-style: italic; border-radius: 6px; margin-inline: -6px; padding: 1px 6px; }
+.row .none.editable:hover { background: var(--paper); color: var(--ink); }
+.row .none .ic-msg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
 .row .inline-edit { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; cursor: auto; }
 .row .inline-edit .fmt-bar button { width: 28px; height: 26px; font-size: 12px; }
 .row .inline-edit textarea { width: 100%; border: 1px solid var(--blue); border-radius: 6px; padding: 8px 10px; font-size: 15px; line-height: 1.5; background: var(--paper); color: var(--ink); resize: vertical; min-height: 72px; }
@@ -830,7 +832,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     };
     const items = list.map(x => item(x) + subFilhos(x).map(y => item(y, x)).join('')
       + (addFor && addFor.pid === p.id && addFor.sid === x.id ? `<input class="sub-add child" data-sub-add="${pid}" data-parent="${esc(x.id)}" placeholder="+ Subtarefa (Enter adiciona, Esc fecha)" aria-label="Nova subtarefa em ${esc(x.texto)}">` : '')).join('');
-    return `<span class="subs" data-subs="${pid}">${items}<input class="sub-add" data-sub-add="${pid}" placeholder="+ Nova tarefa (Enter; @nome define o responsável)" aria-label="Nova tarefa em ${esc(p.titulo)}"></span>`;
+    return `<span class="subs" data-subs="${pid}">${items}<input class="sub-add" data-sub-add="${pid}" placeholder="Nova tarefa" title="Digite a tarefa e Enter. Terminar com @nome define o responsável." aria-label="Nova tarefa em ${esc(p.titulo)}"></span>`;
   }
   function subMetaHTML(x, clickable) {
     const late = !x.feito && x.data && parseISO(x.data) && parseISO(x.data) < today();
@@ -987,7 +989,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const canEdit = state.canWrite !== false;
     const editing = canEdit && state.ui.inlineEdit === p.id;
     const steps = editing ? inlineEditHTML(p) : canEdit ? stepsHTML(p.proximoPasso, p.id) : stepsHTML(p.proximoPasso);
-    const none = temPasso(p) || editing ? '' : canEdit ? `<span class="none editable" data-inl="${esc(p.id)}" title="Clique para escrever comentários e status">Sem comentários / status</span>` : '<span class="none">Sem comentários / status</span>';
+    const none = temPasso(p) || editing ? '' : canEdit ? `<span class="none editable" data-inl="${esc(p.id)}" title="Clique para escrever um comentário ou o status do projeto (tarefas vão no campo Nova tarefa)"><svg class="ic-msg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Escrever comentário / status</span>` : '<span class="none">Sem comentários / status</span>';
     const sub = hideWho ? '' : compact ? `<span class="sub"><span class="who">${esc(p.responsavel)}</span></span>` : `${none ? `<span class="sub">${none}</span>` : ''}${steps}${subsHTML(p, canEdit)}`;
     return `<div class="row${p.etapa === 'pausado' ? ' paused' : ''}" data-open="${esc(p.id)}" tabindex="0" aria-label="${esc(p.titulo || 'Sem título')}. Enter abre o projeto">
       <span class="grip" data-grip title="Arrastar para reordenar" aria-hidden="true">${I.grip}</span>
@@ -1004,7 +1006,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   }
   function inlineEditHTML(p) {
     const id = 'inl-' + p.id;
-    return `<span class="inline-edit" data-inline-wrap="${esc(p.id)}">${fmtBar(id, false)}<textarea id="${esc(id)}" data-inline="${esc(p.id)}" rows="${Math.min(12, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}" aria-label="Comentários gerais e status de ${esc(p.titulo)}" placeholder="- tópico de contexto">${esc(p.proximoPasso)}</textarea><span class="hint-line">Salva sozinho. Esc desfaz, Ctrl+Enter ou clicar fora fecha.</span></span>`;
+    return `<span class="inline-edit" data-inline-wrap="${esc(p.id)}">${fmtBar(id, false)}<textarea id="${esc(id)}" data-inline="${esc(p.id)}" rows="${Math.min(12, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}" aria-label="Comentários gerais e status de ${esc(p.titulo)}" placeholder="Comentário ou status do projeto. Tarefas vão no campo “Nova tarefa”, logo abaixo.">${esc(p.proximoPasso)}</textarea><span class="hint-line">Salva sozinho. Esc desfaz, Ctrl+Enter ou clicar fora fecha.</span></span>`;
   }
   const SEC_NOME = { agora: 'Prioridades da semana', fila: 'Na fila', backlog: 'Backlog' };
   const podeAdicionar = () => state.canWrite !== false && !filterActive(); // com busca ou filtro ligado, o projeto novo poderia sumir da tela
