@@ -57,7 +57,7 @@ Cada pauta é um documento em `projetos/<id>` com os campos:
 `etapa` (`nao_iniciado` | `em_andamento` | `em_revisao` | `pausado` | `concluido`),
 `horizonte` (`agora` | `proximo` | `depois`), `saude` (`ok` | `atencao` | `critico`),
 `responsavel`, `proximoPasso` (texto livre de contexto; linhas com `- ` viram tópicos),
-`subtarefas[]` (`{ id, texto, responsavel, data, feito }`; linhas antigas `[ ]` / `[x]` do próximo passo são convertidas em subtarefas automaticamente), `prazo` (`AAAA-MM-DD`), `notas`, `ordem`
+`subtarefas[]` (as tarefas do projeto: `{ id, texto, responsavel, data, feito, itens[] }`, onde `itens[]` são as subtarefas, no mesmo formato; linhas antigas `[ ]` / `[x]` do próximo passo são convertidas em subtarefas automaticamente), `prazo` (`AAAA-MM-DD`), `notas`, `ordem`
 (número usado para ordenar), `atualizadoEm` e `concluidoEm` (ISO 8601).
 
 ## Uso
@@ -66,10 +66,10 @@ Cada pauta é um documento em `projetos/<id>` com os campos:
 - **Concluídos**: histórico.
 - **Copiar resumo**: coloca na área de transferência um resumo formatado (HTML e texto) para colar no Outlook.
 - **Edição direta na pauta**: clique no próximo passo de uma pauta para editá-lo ali mesmo (salva sozinho; Esc desfaz, Ctrl+Enter ou clicar fora fecha). Clicar no título ou no resto da linha continua abrindo o projeto.
-- **Novo projeto enxuto**: o card abre só com nome, responsável, frente, próximo passo e subtarefas. Horizonte, datas, aguardando, saúde, etapa, tags, meta e comentários ficam em "Mais detalhes" (aberto automaticamente quando o projeto já tem algum desses preenchido). Projeto novo entra em "Na fila".
+- **Adicionar projeto**: não há mais botão "Novo projeto". Em cada área (frente), dentro de Prioridades da semana, Na fila e Backlog, há o campo "+ Adicionar projeto": digite o nome e Enter. O projeto nasce naquela área e naquela seção, com o líder da frente como responsável, e o resto se edita na própria linha (comentários, tarefas; o lápis ao lado do nome renomeia). Com busca ou filtro ligado, os campos somem.
 - **Card do projeto**: Comentários gerais & status, subtarefas, horizonte (Prioridade, Na fila, Backlog), Track de dias (conta há quantos dias o projeto está ativo, a partir de quando é ligado) e meta. Datas de entrega/prazo, aguardando, tags, etapa e comentários saíram do card (pausar = arrastar para Estacionados; concluir = botão Projeto concluído); dados antigos desses campos ficam guardados, mas não contam mais na saúde.
 - **Abrir e concluir**: dois cliques na pauta abrem o projeto (Enter também). Um clique na bolinha de progresso conclui o projeto; clicar de novo nela, em Concluídos, reabre.
-- **Subtarefas**: cada pauta tem uma lista de subtarefas, na linha e no card. Digite em "+ Nova subtarefa" e Enter (terminar com `@Nome` já define o responsável). Um clique na caixinha marca como feita; clique no texto para editar, definir responsável e data; o × remove (pede confirmação). O anel à direita mostra o progresso, e as subtarefas entram no resumo de e-mail.
+- **Tarefas e subtarefas**: cada pauta tem uma lista de tarefas, na linha e no card. Digite em "+ Nova tarefa" e Enter (terminar com `@Nome` já define o responsável). Um clique na caixinha marca como feita; clique no texto para editar, definir responsável e data; o × remove (pede confirmação). O "+" que aparece ao passar o mouse numa tarefa abre o campo para criar subtarefas dela (um nível). Marcar a tarefa marca as subtarefas; marcar a última subtarefa fecha a tarefa. O anel à direita mostra o progresso, e tudo entra no resumo de e-mail.
 - Clique na faixa de um cartão para recolher ou expandir; "Recolher tudo" na linha de busca vale para a aba aberta.
 - Arraste pela alça de seis pontos para reordenar. Alt + seta para cima ou para baixo faz o mesmo pelo teclado.
 

@@ -16,7 +16,7 @@
  * axes: mist/system/blue · posture: restrained · contrast: pass · fold: n/a · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E3 S3 R4 V4 · weakest: S, every box shared one recipe; fields now carry a legible edge and chips lose their border */
 /* Hallmark · answered F19 · running weights are 400, 600 and 700; 500 was removed from every control and label */
-/* Hallmark · answered F4 · Copiar resumo is a text action beside the one filled primary, Novo projeto */
+/* Hallmark · answered F4 · Copiar resumo is the only header action; projects are added inline, in each area */
 /* Hallmark · answered F7 · the seven selectors are form fields; one field recipe is the system, and buttons, chips and cards each differ from it */
 /* Hallmark · waive 39b · div.row opens a record (próximo passo e checklist editáveis na própria linha) and its height is the record's content, three to six lines · a list row is not a control strip */
 /* Things — gallery-quiet: canvas Mist, cartões Paper com raio 18px e sombra dupla, texto Ink/Fog, um único azul (Signal) para cada momento interativo. Nav flutua sem fundo; seções separadas por espaço, não por linhas. */
@@ -393,6 +393,17 @@ section.block[data-sec="parked"] .row.paused { opacity: 1; }
 .ring .check { fill: none; stroke: var(--on-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ring .full { fill: var(--blue); }
 .row .chev { width: 14px; height: 14px; color: var(--silver); flex: none; }
+.row .ttl-edit { border: 0; background: transparent; padding: 2px; border-radius: 4px; color: var(--silver); display: inline-grid; place-items: center; opacity: 0; }
+.row .ttl-edit svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.row:hover .ttl-edit, .row .ttl-edit:focus-visible { opacity: 1; } .row .ttl-edit:hover { color: var(--blue); }
+.row .title-input { flex: 1 1 240px; min-width: 0; max-width: 520px; font: inherit; font-weight: 600; border: 1px solid var(--blue); border-radius: 6px; padding: 2px 8px; background: var(--paper); color: var(--ink); }
+/* Adicionar projeto direto na área */
+.proj-add { display: block; width: 100%; margin-top: 6px; border: 1px dashed color-mix(in srgb, var(--ink) 28%, transparent); border-radius: 8px; padding: 8px 12px; font-size: 15px; background: transparent; color: var(--ink); }
+.proj-add::placeholder { color: var(--ash); opacity: 1; }
+.proj-add:hover { background: var(--glass-70, var(--paper)); }
+.proj-add:focus { border-style: solid; border-color: var(--blue); background: var(--paper); outline: none; }
+.proj-add:focus::placeholder { color: var(--silver); }
+.collapsed > .proj-add { display: none; }
 /* Subtarefas */
 .subs { display: flex; flex-direction: column; gap: 1px; margin-top: 2px; font-size: 15px; line-height: 1.5; color: var(--fog); }
 .sub-item { display: flex; align-items: flex-start; gap: 8px; border-radius: 6px; margin-inline: -6px; padding: 1px 6px; }
@@ -405,9 +416,13 @@ section.block[data-sec="parked"] .row.paused { opacity: 1; }
 .sub-item [data-sub-edit] { cursor: text; }
 .sub-meta { display: inline-flex; gap: 8px; flex: none; font-size: 13px; color: var(--ash); margin-top: 1px; }
 .sub-meta .dt.late { color: var(--crit-text); font-weight: 600; }
-.sub-item .sub-rm { flex: none; margin-left: auto; border: 0; background: transparent; color: var(--silver); padding: 2px 4px; border-radius: 4px; font-size: 12px; opacity: 0; display: inline-flex; align-items: center; }
-.sub-item .sub-rm svg { width: 12px; height: 12px; }
-.sub-item:hover .sub-rm, .sub-item .sub-rm:focus-visible, .sub-item .sub-rm.arm { opacity: 1; }
+.sub-acts { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 2px; }
+.sub-item .sub-rm, .sub-item .sub-plus { flex: none; border: 0; background: transparent; color: var(--silver); padding: 2px 4px; border-radius: 4px; font-size: 12px; opacity: 0; display: inline-flex; align-items: center; }
+.sub-item .sub-rm svg, .sub-item .sub-plus svg { width: 12px; height: 12px; }
+.sub-item .sub-plus:hover { color: var(--blue); } .sub-item .sub-rm:hover { color: var(--crit-text); }
+.sub-item.child, .sub-form.child { margin-left: 18px; } .sub-add.child { margin-left: 17px; width: calc(100% - 23px); max-width: 397px; border-color: var(--hairline); background: var(--paper); }
+.sub-item.child .txt { color: var(--ash); } .sub-item.child.done .txt { color: var(--fog); }
+.sub-item:hover .sub-rm, .sub-item:hover .sub-plus, .sub-item .sub-rm:focus-visible, .sub-item .sub-plus:focus-visible, .sub-item .sub-rm.arm { opacity: 1; }
 .sub-item .sub-rm.arm { color: var(--crit-text); font-weight: 600; }
 .sub-item:hover { background: var(--paper); }
 .sub-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 2px 0; cursor: auto; }
@@ -560,7 +575,6 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     </div>
     <div class="actions">
       <button class="btn text" id="btnCopiar" type="button" title="Copia o resumo da semana formatado para colar no e-mail"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span id="copiarLabel">Copiar resumo</span></button>
-      <div class="menu-wrap" id="novoWrap"><button class="btn primary" id="btnNovo" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Novo projeto</span></button><div class="menu" id="novoMenu" role="menu" aria-label="Em qual frente?" hidden></div></div>
     </div>
   </div>
 </header>
@@ -659,7 +673,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   let collapsed = new Set(); try { collapsed = new Set(JSON.parse(localStorage.getItem('pautas.collapsed') || '[]')); } catch (x) {}
   const saveCollapsed = () => { try { localStorage.setItem('pautas.collapsed', JSON.stringify([...collapsed])); } catch (x) {} };
   const TG = '<button class="tg" type="button" aria-label="Recolher ou expandir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
-  const state = { projects: {}, metas: {}, notas: {}, meta: { _avisos: { itens: [] }, _tarefas: { texto: '' }, _ferias: { itens: [] }, _vitorias: { itens: [], arquivo: [] } }, ui: { vitForm: false, feriasEdit: null, avisosOpen: null, avisoForm: null, tarefasOpen: null, tarefasEdit: false, feriasForm: false, feriasFoto: null, searchOpen: false, notaDraft: null, moreOpen: false, cronoMes: null, inlineEdit: null, inlineOrig: '' }, view: 'semana', selected: null, db: null, canWrite: null, loaded: false, opener: null, q: '', resp: '', tag: '' };
+  const state = { projects: {}, metas: {}, notas: {}, meta: { _avisos: { itens: [] }, _tarefas: { texto: '' }, _ferias: { itens: [] }, _vitorias: { itens: [], arquivo: [] } }, ui: { vitForm: false, feriasEdit: null, avisosOpen: null, avisoForm: null, tarefasOpen: null, tarefasEdit: false, feriasForm: false, feriasFoto: null, searchOpen: false, notaDraft: null, moreOpen: false, cronoMes: null, inlineEdit: null, inlineOrig: '', subEdit: null, subAddFor: null, titleEdit: null }, view: 'semana', selected: null, db: null, canWrite: null, loaded: false, opener: null, q: '', resp: '', tag: '' };
   const $ = (s, el) => (el || document).querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fr = id => FRENTES.find(f => f.id === id) || FRENTES[0];
@@ -727,7 +741,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       responsavel: fr(frente || 'alpmi').lider, proximoPasso: '', marco: '', prazo: '', aguardando: '', aguardandoDesde: '', etapaDesde: '', acompanhar: false, notas: '', meta: '', subtarefas: [], ordem: Date.now(),
       atualizadoEm: new Date().toISOString(), concluidoEm: '' };
   }
-  const norm = (id, d) => migrarChecklist(Object.assign(blank(), d || {}, { id, tags: Array.isArray(d && d.tags) ? d.tags : [], subtarefas: Array.isArray(d && d.subtarefas) ? d.subtarefas.map(x => Object.assign({}, x)) : [] }));
+  const norm = (id, d) => migrarChecklist(Object.assign(blank(), d || {}, { id, tags: Array.isArray(d && d.tags) ? d.tags : [], subtarefas: Array.isArray(d && d.subtarefas) ? d.subtarefas.map(x => Object.assign({}, x, Array.isArray(x.itens) ? { itens: x.itens.map(y => Object.assign({}, y)) } : {})) : [] }));
   // Subtarefas substituem o checklist do próximo passo: linhas "[ ]" / "[x]" viram subtarefas (id estável, para todos os navegadores migrarem igual)
   function migrarChecklist(p) {
     const ls = String(p.proximoPasso || '').split(/\r?\n/); const keep = []; let moved = false;
@@ -747,7 +761,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     if (state.resp && fold(p.responsavel).trim() !== fold(state.resp).trim()) return false;
     if (state.tag && !(p.tags || []).some(t => fold(t).trim() === fold(state.tag).trim())) return false;
     const q = fold(state.q).trim(); if (!q) return true;
-    return [p.titulo, p.responsavel, p.aguardando, p.proximoPasso, p.notas, fr(p.frente).nome, fr(p.frente).curto].concat(p.tags || [], (p.subtarefas || []).map(x => x.texto + ' ' + (x.responsavel || ''))).some(v => fold(v).includes(q));
+    return [p.titulo, p.responsavel, p.aguardando, p.proximoPasso, p.notas, fr(p.frente).nome, fr(p.frente).curto].concat(p.tags || [], (p.subtarefas || []).flatMap(x => [x].concat(x.itens || [])).map(x => x.texto + ' ' + (x.responsavel || ''))).some(v => fold(v).includes(q));
   }
   const all = () => allRaw().filter(matches);
   const active = () => all().filter(p => p.etapa !== 'concluido');
@@ -788,20 +802,35 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     else render();
     if (refocus) { const row = document.querySelector(`.row[data-open="${CSS.escape(id)}"]`); if (row) row.focus({ preventScroll: true }); }
   }
-  const checklist = p => { const c = p.subtarefas || []; return { n: c.length, d: c.filter(x => x.feito).length }; };
-  // Próximo passo + subtarefas, no formato de passos (usado nos resumos de e-mail e na pauta enviada)
+  // Tarefas do projeto; cada tarefa pode ter subtarefas (um nível só, em x.itens)
+  const subFilhos = x => (x && Array.isArray(x.itens)) ? x.itens : [];
+  const subFolhas = p => (p.subtarefas || []).flatMap(x => subFilhos(x).length ? subFilhos(x) : [x]); // o anel conta o que de fato se marca
+  const checklist = p => { const c = subFolhas(p); return { n: c.length, d: c.filter(x => x.feito).length }; };
+  function subFind(p, sid) {
+    for (const x of p.subtarefas || []) { if (x.id === sid) return { x, parent: null }; for (const y of subFilhos(x)) if (y.id === sid) return { x: y, parent: x }; }
+    return null;
+  }
+  const novoSubId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  // Comentários + tarefas (e subtarefas), no formato de passos (usado nos resumos de e-mail e na pauta enviada)
   const subLabel = x => x.texto + [x.responsavel, x.data ? fmtDate(x.data) : ''].filter(Boolean).map(v => ' · ' + v).join('');
-  const allSteps = p => parseSteps(p.proximoPasso).concat((p.subtarefas || []).map(x => ({ kind: 'check', done: !!x.feito, text: subLabel(x) })));
-  // ---------- Subtarefas ----------
+  const allSteps = p => parseSteps(p.proximoPasso).concat((p.subtarefas || []).flatMap(x => [{ kind: 'check', done: !!x.feito, text: subLabel(x) }].concat(subFilhos(x).map(y => ({ kind: 'check', done: !!y.feito, text: subLabel(y), sub: true })))));
+  // ---------- Tarefas e subtarefas ----------
+  const PLUS_SM = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
   function subsHTML(p, interactive) {
     const list = p.subtarefas || []; const pid = esc(p.id);
-    if (!interactive) return list.length ? `<span class="subs">${list.map(x => `<span class="sub-item${x.feito ? ' done' : ''}"><span class="box" aria-hidden="true"></span><span class="txt">${x.feito ? '<span class="sr-only">feito: </span>' : ''}${esc(x.texto)}</span>${subMetaHTML(x)}</span>`).join('')}</span>` : '';
-    const ed = state.ui.subEdit;
-    const items = list.map(x => {
-      if (ed && ed.pid === p.id && ed.sid === x.id) return `<span class="sub-form" data-sub-form="${pid}" data-sid="${esc(x.id)}"><input data-sf="texto" value="${esc(x.texto)}" aria-label="Subtarefa"><input data-sf="responsavel" value="${esc(x.responsavel || '')}" placeholder="Quem" aria-label="Responsável" list="subRespList"><input type="date" data-sf="data" value="${esc(x.data || '')}" aria-label="Data"><button type="button" class="mini" data-sub-ok>OK</button><datalist id="subRespList">${[...new Set(allRaw().flatMap(q => [q.responsavel].concat((q.subtarefas || []).map(z => z.responsavel))).map(n => String(n || '').trim()).filter(Boolean))].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist></span>`;
-      return `<span class="sub-item${x.feito ? ' done' : ''}" data-sub="${pid}" data-sid="${esc(x.id)}"><button type="button" class="box tick" data-sub-chk aria-pressed="${!!x.feito}" aria-label="${x.feito ? 'Desmarcar' : 'Marcar como feita'}: ${esc(x.texto)}"></button><span class="txt" data-sub-edit title="Clique para editar, definir responsável e data">${esc(x.texto)}</span>${subMetaHTML(x, true)}<button type="button" class="sub-rm" data-sub-rm aria-label="Remover subtarefa ${esc(x.texto)}" title="Remover">${I.x}</button></span>`;
-    }).join('');
-    return `<span class="subs" data-subs="${pid}">${items}<input class="sub-add" data-sub-add="${pid}" placeholder="+ Nova subtarefa (Enter; @nome define o responsável)" aria-label="Nova subtarefa em ${esc(p.titulo)}"></span>`;
+    if (!interactive) {
+      const ro = (x, child) => `<span class="sub-item${child ? ' child' : ''}${x.feito ? ' done' : ''}"><span class="box" aria-hidden="true"></span><span class="txt">${x.feito ? '<span class="sr-only">feito: </span>' : ''}${esc(x.texto)}</span>${subMetaHTML(x)}</span>`;
+      return list.length ? `<span class="subs">${list.map(x => ro(x) + subFilhos(x).map(y => ro(y, true)).join('')).join('')}</span>` : '';
+    }
+    const ed = state.ui.subEdit, addFor = state.ui.subAddFor;
+    const item = (x, parent) => {
+      const child = !!parent, nome = child ? 'subtarefa' : 'tarefa';
+      if (ed && ed.pid === p.id && ed.sid === x.id) return `<span class="sub-form${child ? ' child' : ''}" data-sub-form="${pid}" data-sid="${esc(x.id)}"><input data-sf="texto" value="${esc(x.texto)}" aria-label="Texto da ${nome}"><input data-sf="responsavel" value="${esc(x.responsavel || '')}" placeholder="Quem" aria-label="Responsável" list="subRespList"><input type="date" data-sf="data" value="${esc(x.data || '')}" aria-label="Data"><button type="button" class="mini" data-sub-ok>OK</button><datalist id="subRespList">${[...new Set(allRaw().flatMap(q => [q.responsavel].concat((q.subtarefas || []).flatMap(z => [z.responsavel].concat(subFilhos(z).map(w => w.responsavel))))).map(n => String(n || '').trim()).filter(Boolean))].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist></span>`;
+      return `<span class="sub-item${child ? ' child' : ''}${x.feito ? ' done' : ''}" data-sub="${pid}" data-sid="${esc(x.id)}"><button type="button" class="box tick" data-sub-chk aria-pressed="${!!x.feito}" aria-label="${x.feito ? 'Desmarcar' : 'Marcar como feita'}: ${esc(x.texto)}"></button><span class="txt" data-sub-edit title="Clique para editar, definir responsável e data">${esc(x.texto)}</span>${subMetaHTML(x, true)}<span class="sub-acts">${child ? '' : `<button type="button" class="sub-plus" data-sub-plus aria-label="Adicionar subtarefa em ${esc(x.texto)}" title="Adicionar subtarefa">${PLUS_SM}</button>`}<button type="button" class="sub-rm" data-sub-rm aria-label="Remover ${nome} ${esc(x.texto)}" title="Remover">${I.x}</button></span></span>`;
+    };
+    const items = list.map(x => item(x) + subFilhos(x).map(y => item(y, x)).join('')
+      + (addFor && addFor.pid === p.id && addFor.sid === x.id ? `<input class="sub-add child" data-sub-add="${pid}" data-parent="${esc(x.id)}" placeholder="+ Subtarefa (Enter adiciona, Esc fecha)" aria-label="Nova subtarefa em ${esc(x.texto)}">` : '')).join('');
+    return `<span class="subs" data-subs="${pid}">${items}<input class="sub-add" data-sub-add="${pid}" placeholder="+ Nova tarefa (Enter; @nome define o responsável)" aria-label="Nova tarefa em ${esc(p.titulo)}"></span>`;
   }
   function subMetaHTML(x, clickable) {
     const late = !x.feito && x.data && parseISO(x.data) && parseISO(x.data) < today();
@@ -809,7 +838,9 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     return bits ? `<span class="sub-meta"${clickable ? ' data-sub-edit' : ''}>${bits}</span>` : '';
   }
   // Redesenha as listas de subtarefas da pauta (linha e gaveta) e devolve o foco ao mesmo lugar
+  let subsBlur = false; // foco solto pelo próprio redesenho, não pela pessoa
   function syncSubs(p, focusSel, inDrawer, noSave) {
+    const ae0 = document.activeElement; if (ae0 && ae0.closest && ae0.closest('#content [data-subs]')) { subsBlur = true; ae0.blur(); subsBlur = false; } // senão o render() fica bloqueado pelo foco
     if (noSave) render(); else persist(p, true);
     document.querySelectorAll(`[data-subs="${CSS.escape(p.id)}"]`).forEach(el => { const tmp = document.createElement('span'); tmp.innerHTML = subsHTML(p, true); el.replaceWith(tmp.firstChild); });
     if (focusSel) { const scope = inDrawer ? $('.drawer') : $('#content'); const el = scope && scope.querySelector(`[data-subs="${CSS.escape(p.id)}"] ${focusSel}`); if (el) el.focus({ preventScroll: true }); }
@@ -819,11 +850,17 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const p = state.projects[ed.pid]; if (!p) { render(); return; }
     const form = document.querySelector(`[data-sub-form="${CSS.escape(ed.pid)}"][data-sid="${CSS.escape(ed.sid)}"]`);
     const inDrawer = !!(form && form.closest('.drawer'));
-    const x = (p.subtarefas || []).find(s => s.id === ed.sid);
+    const hit = subFind(p, ed.sid); const x = hit && hit.x;
     let changed = false;
     if (save && form && x) { const v = k => form.querySelector(`[data-sf="${k}"]`).value; const t = v('texto').trim(); if (t) { const nv = { texto: t, responsavel: v('responsavel').trim(), data: v('data') }; changed = Object.keys(nv).some(k => (x[k] || '') !== nv[k]); Object.assign(x, nv); } }
     if (document.activeElement && form && form.contains(document.activeElement)) document.activeElement.blur();
     syncSubs(p, `[data-sid="${CSS.escape(ed.sid)}"] [data-sub-chk]`, inDrawer, !changed);
+  }
+  function addSubFilho(p, parentId, texto) {
+    const hit = subFind(p, parentId); const t = String(texto || '').trim(); if (!hit || hit.parent || !t) return false;
+    hit.x.itens = subFilhos(hit.x).concat([Object.assign({ id: novoSubId(), feito: false, criadoEm: new Date().toISOString() }, subParse(t))]);
+    hit.x.feito = false; hit.x.feitoEm = ''; // ganhou subtarefa aberta: a tarefa volta a ficar aberta
+    return true;
   }
   // Marcação leve dentro do texto: **negrito**, *itálico*, __sublinhado__
   const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/(^|[^*])\*([^*\n]+?)\*/g, '$1<i>$2</i>');
@@ -913,7 +950,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     renderFilters(); if (state.loaded) renderTabCounts();
     const c = $('#content');
     const ae = document.activeElement;
-    if (ae && ae.dataset && (ae.dataset.meta || ae.dataset.mval != null || ae.dataset.mmeta != null || ae.dataset.mnivel != null || ae.dataset.mtxt != null || ae.dataset.nf != null || ae.dataset.inline != null || (ae.closest && ae.closest('.inline-edit, .sub-form')) || (ae.dataset.subAdd != null && ae.value)) && c.contains(ae)) return; // digitando em avisos, férias, scorecard ou nota: não redesenha
+    if (ae && ae.dataset && (ae.dataset.meta || ae.dataset.mval != null || ae.dataset.mmeta != null || ae.dataset.mnivel != null || ae.dataset.mtxt != null || ae.dataset.nf != null || ae.dataset.inline != null || (ae.closest && ae.closest('.inline-edit, .sub-form')) || (ae.dataset.subAdd != null && ae.value) || (ae.dataset.projAdd != null && ae.value) || ae.dataset.titleInput != null) && c.contains(ae)) return; // digitando em avisos, férias, scorecard ou nota: não redesenha
     c.setAttribute('aria-labelledby', 'tab-' + state.view);
     if (!state.loaded) { c.innerHTML = ''; return; }
     if (state.view === 'semana') c.innerHTML = viewSemana();
@@ -955,21 +992,31 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     return `<div class="row${p.etapa === 'pausado' ? ' paused' : ''}" data-open="${esc(p.id)}" tabindex="0" aria-label="${esc(p.titulo || 'Sem título')}. Enter abre o projeto">
       <span class="grip" data-grip title="Arrastar para reordenar" aria-hidden="true">${I.grip}</span>
       <span class="dot ${saude}" aria-hidden="true"></span>
-      <span class="main"><span class="title"><span class="sr-only">${SAUDE[saude]}${sd.why ? ', ' + esc(sd.why) : ''}: </span>${esc(p.titulo) || '<em>Sem título</em>'} ${chips}${inc}</span>${sub}</span>
+      <span class="main"><span class="title"><span class="sr-only">${SAUDE[saude]}${sd.why ? ', ' + esc(sd.why) : ''}: </span>${canEdit && state.ui.titleEdit === p.id ? `<input class="title-input" data-title-input="${esc(p.id)}" value="${esc(p.titulo)}" aria-label="Nome do projeto">` : `<span class="ttl">${esc(p.titulo) || '<em>Sem título</em>'}</span>${canEdit ? `<button type="button" class="ttl-edit" data-title-edit="${esc(p.id)}" aria-label="Renomear ${esc(p.titulo)}" title="Renomear">${I.pencil}</button>` : ''}`} ${chips}${inc}</span>${sub}</span>
       ${due}${canEdit ? `<button type="button" class="ring-btn" data-concluir="${esc(p.id)}" title="${p.etapa === 'concluido' ? 'Reabrir projeto' : 'Concluir projeto'}" aria-label="${p.etapa === 'concluido' ? 'Reabrir' : 'Concluir'} ${esc(p.titulo)}">${ringHTML(p)}</button>` : ringHTML(p)}${I.chev}</div>`;
+  }
+  function endTitleEdit(save, refocus) {
+    const id = state.ui.titleEdit; if (!id) return; state.ui.titleEdit = null;
+    const p = state.projects[id]; const el = document.querySelector(`[data-title-input="${CSS.escape(id)}"]`);
+    const t = el ? el.value.trim() : ''; if (el && document.activeElement === el) el.blur(); // senão o render() fica bloqueado pelo foco
+    if (save && p && t && t !== p.titulo) { p.titulo = t; persist(p, true); } else render();
+    if (refocus) { const row = document.querySelector(`.row[data-open="${CSS.escape(id)}"]`); if (row) row.focus({ preventScroll: true }); }
   }
   function inlineEditHTML(p) {
     const id = 'inl-' + p.id;
     return `<span class="inline-edit" data-inline-wrap="${esc(p.id)}">${fmtBar(id, false)}<textarea id="${esc(id)}" data-inline="${esc(p.id)}" rows="${Math.min(12, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}" aria-label="Comentários gerais e status de ${esc(p.titulo)}" placeholder="- tópico de contexto">${esc(p.proximoPasso)}</textarea><span class="hint-line">Salva sozinho. Esc desfaz, Ctrl+Enter ou clicar fora fecha.</span></span>`;
   }
-  function groupByFrente(list, compact, gray, sec) {
+  const SEC_NOME = { agora: 'Prioridades da semana', fila: 'Na fila', backlog: 'Backlog' };
+  const podeAdicionar = () => state.canWrite !== false && !filterActive(); // com busca ou filtro ligado, o projeto novo poderia sumir da tela
+  function groupByFrente(list, compact, gray, sec, addable) {
+    const add = !!addable && podeAdicionar();
     return FRENTES.map(f => {
       const items = list.filter(p => p.frente === f.id);
-      if (!items.length) return '';
+      if (!items.length && !add) return '';
       const style = gray === 'backlog' ? '--fc:var(--f-backlog);--fcs:var(--f-backlog-soft)' : gray ? '--fc:var(--f-fila);--fcs:var(--f-fila-soft)' : `--fc:${f.cor};--fcs:${f.soft};--fct:${f.ink};--fct2:color-mix(in srgb, ${f.ink} 65%, transparent)`;
       const key = `${state.view}:${sec || 'x'}:${f.id}`;
       return `<div class="frente-group${gray ? ' gray' : ''}${collapsed.has(key) ? ' collapsed' : ''}" data-key="${esc(key)}" style="${style}"><div class="frente-head" data-toggle-card>${f.nome}<span class="cnt num">${items.length}</span>${TG}</div>
-        <div class="list">${items.map(p => rowHTML(p, compact)).join('')}</div></div>`;
+        <div class="list">${items.map(p => rowHTML(p, compact)).join('')}</div>${add ? `<input class="proj-add" data-proj-add="${f.id}" data-sec="${esc(sec)}" placeholder="+ Adicionar projeto (Enter)" aria-label="Adicionar projeto em ${f.nome}, ${SEC_NOME[sec] || ''}">` : ''}</div>`;
     }).join('');
   }
   const head = (t, hint, cls) => `<div class="block-head"><h2 class="${cls || ''}">${t}</h2>${hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
@@ -1038,7 +1085,8 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const proximo = live.filter(p => p.horizonte === 'proximo');
     const depois = live.filter(p => p.horizonte === 'depois');
     const done = all().filter(doneRecently);
-    const vazio = !act.length && !done.length ? (filterActive() ? `<div class="empty">Nenhuma pauta corresponde à busca.</div>` : `<div class="empty">Nenhum projeto cadastrado ainda. Use “Novo projeto” para incluir a primeira pauta da área.</div>`) : '';
+    const vazio = !act.length && !done.length && !podeAdicionar() ? `<div class="empty">${filterActive() ? 'Nenhuma pauta corresponde à busca.' : 'Nenhum projeto cadastrado ainda.'}</div>` : '';
+    const add = podeAdicionar();
     return `<div class="semana">
       <aside class="side" aria-label="Vitórias, avisos, tarefas e férias">
       ${vitoriasHTML()}${avisosHTML()}${tarefasHTML()}${feriasHTML()}
@@ -1046,13 +1094,13 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       </aside>
       <div class="semana-main">${vazio || `
       <section class="block" data-sec="agora">${head('Prioridades da semana')}
-        ${agora.length ? groupByFrente(agora, false, false, 'agora') : '<div class="empty">Nenhuma prioridade. Abra um projeto e marque o horizonte Prioridade, ou arraste uma pauta para cá.</div>'}</section>
+        ${agora.length || add ? groupByFrente(agora, false, false, 'agora', true) : '<div class="empty">Nenhuma prioridade.</div>'}</section>
       <section class="block" data-sec="parked">${head('Estacionados')}
         ${parked.length ? groupByFrente(parked, false, false, 'parked') : '<div class="empty">Nenhum projeto pausado. Arraste uma pauta para cá para pausá-la e decidir na reunião: retomar, adiar ou encerrar.</div>'}</section>
       <section class="block" data-sec="fila">${head('Na fila')}
-        ${proximo.length ? groupByFrente(proximo, true, true, 'fila') : '<div class="empty">Fila vazia. Projetos com horizonte “Próximo” ficam aqui até entrar nas prioridades.</div>'}</section>
+        ${proximo.length || add ? groupByFrente(proximo, true, true, 'fila', true) : '<div class="empty">Fila vazia.</div>'}</section>
       <section class="block" data-sec="backlog">${head('Backlog de ideias e projetos')}
-        ${depois.length ? groupByFrente(depois, true, 'backlog', 'backlog') : '<div class="empty">Backlog vazio. Ideias e projetos com horizonte “Depois”, sem compromisso de data.</div>'}</section>
+        ${depois.length || add ? groupByFrente(depois, true, 'backlog', 'backlog', true) : '<div class="empty">Backlog vazio.</div>'}</section>
       <section class="block" data-sec="done">${head('Concluídos na semana')}
         ${done.length ? groupByFrente(done, true, false, 'done') : '<div class="empty">Nada concluído nos últimos 7 dias. Arraste uma pauta para cá para concluí-la.</div>'}</section>`}
       </div></div>`;
@@ -1186,7 +1234,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   <div class="field"><label for="f-frente">Frente</label><select id="f-frente" data-f="frente">${FRENTES.map(x => `<option value="${x.id}" ${x.id === p.frente ? 'selected' : ''}>${x.nome}</option>`).join('')}</select></div>
           </div>
           <div class="field"><label for="f-next">Comentários gerais &amp; status</label>${fmtBar('f-next', false)}<textarea id="f-next" class="next" data-f="proximoPasso" rows="${Math.min(10, Math.max(3, String(p.proximoPasso || '').split('\n').length + 1))}">${esc(p.proximoPasso)}</textarea></div>
-          <div class="field"><label>Subtarefas</label>${subsHTML(p, state.canWrite !== false)}</div>
+          <div class="field"><label>Tarefas</label>${subsHTML(p, state.canWrite !== false)}</div>
           <div class="field more ${state.ui.moreOpen || temDetalhes(p) ? '' : 'collapsed'}" id="moreField"><button class="btn reveal" type="button" id="moreToggle">${I.plus}<span>Mais detalhes: horizonte, track de dias e meta</span></button><div class="more-body">
           <div class="field"><label>Horizonte</label>${seg('horizonte', HORIZ, p.horizonte, 'Horizonte')}</div>
           <div class="field"><label>Track de dias</label>
@@ -1212,15 +1260,8 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     try { localStorage.setItem('pautas.view', state.view); } catch (x) {}
     render();
   }
-  function showMenu(on) {
-    const m = $('#novoMenu'), b = $('#btnNovo');
-    if (on) { m.innerHTML = '<div class="menu-title">Nova pauta em qual frente?</div>' + FRENTES.map(f => `<button type="button" role="menuitem" data-new="${f.id}" style="--fc:${f.cor}"><span class="sw" aria-hidden="true"></span>${f.nome}</button>`).join(''); }
-    m.hidden = !on; b.setAttribute('aria-expanded', on);
-    if (on) { const first = m.querySelector('button'); if (first) first.focus(); }
-  }
   document.addEventListener('click', e => {
     if (drag.suppressClick) { drag.suppressClick = false; e.preventDefault(); return; }
-    if (!e.target.closest('#novoWrap') && !$('#novoMenu').hidden) showMenu(false);
     if (!e.target.closest('#respWrap') && !$('#respMenu').hidden) showResp(false);
     const rp = e.target.closest('[data-resp]'); if (rp) { state.resp = rp.dataset.resp; showResp(false); render(); $('#respBtn').focus(); return; }
     if (e.target.closest('#respBtn')) { showResp($('#respMenu').hidden); return; }
@@ -1247,14 +1288,26 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const nx = e.target.closest('#notaExcluir'); if (nx) { const d = state.ui.notaDraft; if (!d || !d.id || state.canWrite === false) return; if (nx.dataset.arm) { removeNota(d.id); } else { nx.dataset.arm = '1'; nx.querySelector('span').textContent = 'Confirmar exclusão'; } return; }
     // Próximo passo na própria linha: marcar checklist e editar sem abrir o projeto
     if (e.target.closest('.inline-edit')) return;
-    if (e.target.closest('.sub-add')) return;
+    if (e.target.closest('.sub-add, .proj-add, .title-input')) return;
+    const te = e.target.closest('[data-title-edit]'); if (te) { if (state.canWrite === false) return; if (state.ui.titleEdit) endTitleEdit(true); state.ui.titleEdit = te.dataset.titleEdit; render(); const el = document.querySelector(`[data-title-input="${CSS.escape(te.dataset.titleEdit)}"]`); if (el) { el.focus(); el.select(); } return; }
     const sf = e.target.closest('.sub-form'); if (sf) { if (e.target.closest('[data-sub-ok]')) endSubEdit(true); return; }
     const si = e.target.closest('[data-sub]'); if (si) {
       if (state.canWrite === false) return;
-      const p0 = state.projects[si.dataset.sub]; const x = p0 && (p0.subtarefas || []).find(s => s.id === si.dataset.sid); if (!x) return;
-      const inDrawer = !!si.closest('.drawer'); const sel = `[data-sid="${CSS.escape(x.id)}"]`;
-      if (e.target.closest('[data-sub-chk]')) { x.feito = !x.feito; x.feitoEm = x.feito ? new Date().toISOString() : ''; syncSubs(p0, sel + ' [data-sub-chk]', inDrawer); return; }
-      if (e.target.closest('[data-sub-rm]')) { const rmb = e.target.closest('[data-sub-rm]'); if (!rmb.dataset.arm) { rmb.dataset.arm = '1'; rmb.classList.add('arm'); rmb.textContent = 'Remover?'; return; } p0.subtarefas = p0.subtarefas.filter(s => s.id !== x.id); syncSubs(p0, '.sub-add', inDrawer); return; }
+      const p0 = state.projects[si.dataset.sub]; const hit = p0 && subFind(p0, si.dataset.sid); if (!hit) return;
+      const x = hit.x, pai = hit.parent;
+      const inDrawer = !!si.closest('.drawer'); const sel = `[data-sid="${CSS.escape(x.id)}"]`; const now = new Date().toISOString();
+      if (e.target.closest('[data-sub-chk]')) {
+        x.feito = !x.feito; x.feitoEm = x.feito ? now : '';
+        subFilhos(x).forEach(y => { y.feito = x.feito; y.feitoEm = x.feito ? now : ''; }); // marcar a tarefa marca as subtarefas dela
+        if (pai) { pai.feito = subFilhos(pai).every(y => y.feito); pai.feitoEm = pai.feito ? now : ''; } // última subtarefa feita fecha a tarefa
+        syncSubs(p0, sel + ' [data-sub-chk]', inDrawer); return;
+      }
+      if (e.target.closest('[data-sub-rm]')) {
+        const rmb = e.target.closest('[data-sub-rm]'); if (!rmb.dataset.arm) { rmb.dataset.arm = '1'; rmb.classList.add('arm'); rmb.textContent = subFilhos(x).length ? `Remover com ${subFilhos(x).length} subtarefa${subFilhos(x).length > 1 ? 's' : ''}?` : 'Remover?'; return; }
+        if (pai) pai.itens = subFilhos(pai).filter(y => y.id !== x.id); else p0.subtarefas = p0.subtarefas.filter(y => y.id !== x.id);
+        syncSubs(p0, '.sub-add:not(.child)', inDrawer); return;
+      }
+      if (e.target.closest('[data-sub-plus]')) { if (state.ui.subEdit) endSubEdit(true); state.ui.subAddFor = { pid: p0.id, sid: x.id }; syncSubs(p0, `.sub-add.child[data-parent="${CSS.escape(x.id)}"]`, inDrawer, true); return; }
       if (e.target.closest('[data-sub-edit]')) { if (window.getSelection && String(window.getSelection()).length) return; if (state.ui.subEdit) endSubEdit(true); state.ui.subEdit = { pid: p0.id, sid: x.id }; syncSubs(p0, sel + ' [data-sf="texto"]', inDrawer, true); return; }
       return;
     }
@@ -1269,8 +1322,6 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     }
     // Linha da pauta abre o projeto só com dois cliques (dblclick); um clique não faz nada
     const open = e.target.closest('[data-open]'); if (open && !open.classList.contains('row')) { openDrawer(open.dataset.open); return; }
-    const nw = e.target.closest('[data-new]'); if (nw) { showMenu(false); $('#btnNovo').focus(); novo(nw.dataset.new); return; }
-    if (e.target.closest('#btnNovo')) { if (state.canWrite === false) return; showMenu($('#novoMenu').hidden); return; }
     if (e.target.closest('#drawerClose') || e.target.closest('#drawerDone') || e.target.id === 'drawerBg') { closeDrawer(); return; }
     if (e.target.closest('#btnCopiar')) { copiarResumo($('#copiarLabel')); return; }
     const p = state.selected && state.projects[state.selected]; if (!p) return;
@@ -1401,18 +1452,37 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   function showTag(on) { const m = $('#tagMenu'), b = $('#tagBtn'); m.hidden = !on; b.setAttribute('aria-expanded', on); if (on) { const cur = m.querySelector('[aria-checked="true"]') || m.querySelector('button'); if (cur) cur.focus(); } }
   function showResp(on) { const m = $('#respMenu'), b = $('#respBtn'); m.hidden = !on; b.setAttribute('aria-expanded', on); if (on) { const cur = m.querySelector('[aria-checked="true"]') || m.querySelector('button'); if (cur) cur.focus(); } }
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !$('#novoMenu').hidden) { showMenu(false); $('#btnNovo').focus(); return; }
     if (e.key === 'Escape' && !$('#respMenu').hidden) { showResp(false); $('#respBtn').focus(); return; }
     if (e.key === 'Escape' && !$('#tagMenu').hidden) { showTag(false); $('#tagBtn').focus(); return; }
     if (e.key === 'Escape' && e.target.id === 'q') { state.q = ''; e.target.value = ''; state.ui.searchOpen = false; render(); $('#btnSearch').focus(); return; }
+    if (e.target.dataset && e.target.dataset.projAdd != null) {
+      if (e.key === 'Escape') { e.target.value = ''; e.target.blur(); return; }
+      if (e.key !== 'Enter') return;
+      e.preventDefault(); const f = e.target.dataset.projAdd, sec = e.target.dataset.sec, t = e.target.value.trim(); if (!t) return;
+      e.target.value = ''; e.target.blur(); // solta o foco para o render() redesenhar a lista
+      const key = `${state.view}:${sec}:${f}`; if (collapsed.has(key)) { collapsed.delete(key); saveCollapsed(); }
+      novoNaArea(f, sec, t);
+      const again = document.querySelector(`[data-proj-add="${CSS.escape(f)}"][data-sec="${CSS.escape(sec)}"]`); if (again) again.focus({ preventScroll: true });
+      return;
+    }
+    if (e.target.dataset && e.target.dataset.titleInput != null) {
+      if (e.key === 'Enter') { e.preventDefault(); endTitleEdit(true, true); return; }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endTitleEdit(false, true); return; }
+      return;
+    }
     if (e.target.dataset && e.target.dataset.subAdd != null && e.key === 'Enter') {
       e.preventDefault(); if (state.canWrite === false) return;
       const p0 = state.projects[e.target.dataset.subAdd]; const t = e.target.value.trim(); if (!p0 || !t) return;
-      const inDrawer = !!e.target.closest('.drawer'); e.target.value = '';
-      p0.subtarefas = (p0.subtarefas || []).concat([Object.assign({ id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), feito: false, criadoEm: new Date().toISOString() }, subParse(t))]);
-      syncSubs(p0, '.sub-add', inDrawer); return;
+      const inDrawer = !!e.target.closest('.drawer'); const par = e.target.dataset.parent; e.target.value = '';
+      if (par != null) { if (addSubFilho(p0, par, t)) syncSubs(p0, `.sub-add.child[data-parent="${CSS.escape(par)}"]`, inDrawer); return; }
+      p0.subtarefas = (p0.subtarefas || []).concat([Object.assign({ id: novoSubId(), feito: false, criadoEm: new Date().toISOString() }, subParse(t))]);
+      syncSubs(p0, '.sub-add:not(.child)', inDrawer); return;
     }
-    if (e.target.dataset && e.target.dataset.subAdd != null && e.key === 'Escape') { e.target.value = ''; e.target.blur(); e.stopPropagation(); return; }
+    if (e.target.dataset && e.target.dataset.subAdd != null && e.key === 'Escape') {
+      e.stopPropagation(); e.target.value = '';
+      if (e.target.dataset.parent != null) { const p0 = state.projects[e.target.dataset.subAdd]; const inDrawer = !!e.target.closest('.drawer'); const par = e.target.dataset.parent; state.ui.subAddFor = null; if (p0) syncSubs(p0, `[data-sid="${CSS.escape(par)}"] [data-sub-chk]`, inDrawer, true); return; }
+      e.target.blur(); return;
+    }
     if (e.target.closest && e.target.closest('.sub-form')) {
       if (e.key === 'Enter') { e.preventDefault(); endSubEdit(true); return; }
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endSubEdit(false); return; }
@@ -1474,9 +1544,27 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   });
   document.addEventListener('dblclick', e => {
     const row = e.target.closest && e.target.closest('.row[data-open]'); if (!row) return;
-    if (e.target.closest('.inline-edit, .sub-form, .sub-add, [data-concluir], [data-sub-chk], [data-sub-rm], [data-grip], .steps.editable, [data-sub-edit], .none.editable')) return;
+    if (e.target.closest('.inline-edit, .sub-form, .sub-add, .title-input, [data-title-edit], [data-concluir], [data-sub-chk], [data-sub-rm], [data-sub-plus], [data-grip], .steps.editable, [data-sub-edit], .none.editable')) return;
     if (window.getSelection) window.getSelection().removeAllRanges(); // o duplo clique seleciona a palavra; limpa
     openDrawer(row.dataset.open);
+  });
+  document.addEventListener('focusout', e => {
+    const el = e.target; if (subsBlur || !(el && el.dataset && el.dataset.subAdd != null && el.dataset.parent != null)) return;
+    const pid = el.dataset.subAdd, par = el.dataset.parent, inDrawer = !!el.closest('.drawer'), val = el.value; // valor guardado agora: o campo pode ser redesenhado antes do fechamento
+    const close = () => setTimeout(() => {
+      const ae = document.activeElement; if (ae && ae.dataset && ae.dataset.parent != null && ae.dataset.subAdd != null) return; // continua adicionando
+      const cur = state.ui.subAddFor; if (!cur || cur.pid !== pid || cur.sid !== par) return;
+      const p0 = state.projects[pid]; state.ui.subAddFor = null; if (!p0) { render(); return; }
+      const added = state.canWrite !== false && addSubFilho(p0, par, val);
+      syncSubs(p0, null, inDrawer, !added);
+    }, 0);
+    if (pointerDown) document.addEventListener('pointerup', close, { once: true }); else close();
+  });
+  document.addEventListener('focusout', e => {
+    if (!(e.target && e.target.dataset && e.target.dataset.titleInput != null)) return;
+    const id = e.target.dataset.titleInput;
+    const close = () => setTimeout(() => { const ae = document.activeElement; if (state.ui.titleEdit === id && !(ae && ae.dataset && ae.dataset.titleInput === id)) endTitleEdit(true); }, 0);
+    if (pointerDown) document.addEventListener('pointerup', close, { once: true }); else close();
   });
   let pointerDown = false;
   document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('.inline-edit .fmt-bar')) e.preventDefault(); }); // mantém o foco no texto
@@ -1588,11 +1676,14 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
   document.addEventListener('pointerup', endDrag);
   document.addEventListener('pointercancel', endDrag);
 
-  function novo(frente) {
-    if (state.canWrite === false) return;
+  // Projeto novo nasce direto na área (frente), na seção em que foi digitado; o resto se edita na própria linha
+  function novoNaArea(frente, sec, titulo) {
+    const t = String(titulo || '').trim(); if (state.canWrite === false || !t) return null;
     const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const p = norm(id, blank(frente || 'alpmi'));
-    persist(p, true); openDrawer(id);
+    p.titulo = t; p.horizonte = { agora: 'agora', fila: 'proximo', backlog: 'depois' }[sec] || 'proximo';
+    persist(p, true); if (p.horizonte === 'agora') avisarWip(p);
+    return p;
   }
 
   // ---------- Resumo para e-mail: HTML (Outlook, Gmail) + texto simples ----------
@@ -1604,7 +1695,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       items.forEach(p => {
         const meta = p.responsavel ? 'resp. ' + p.responsavel : '';
         L.push(`• ${p.titulo}${meta ? ', ' + meta : ''}`);
-        allSteps(p).forEach(x => L.push(`    - ${plain(x.text)}${x.kind === 'check' && x.done ? ' - ok' : ''}`));
+        allSteps(p).forEach(x => L.push(`    ${x.sub ? '    ' : ''}- ${plain(x.text)}${x.kind === 'check' && x.done ? ' - ok' : ''}`));
         L.push('');
       });
     });
@@ -1627,7 +1718,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
     const C = { head: '#1f3864', ink: '#222222', body: '#444444', meta: '#666666' }; // cores do e-mail: o HTML copiado precisa delas inline
     const h2 = t => `<h2 style="${F}font-size:14pt;color:${C.head};margin:18px 0 6px">${esc(t)}</h2>`;
     const li = (inner, sub) => `<li style="${F}font-size:11pt;margin:0 0 6px">${inner}${sub || ''}</li>`;
-    const stepsList = p => { const st = allSteps(p); if (!st.length) return ''; return `<ul style="margin:4px 0 0 18px;padding:0">${st.map(x => `<li style="${F}font-size:11pt;color:${C.body};margin:0 0 2px;list-style:none">${x.kind === 'check' ? (x.done ? '&#9745; ' : '&#9744; ') : '&#8226; '}${inline(x.text)}</li>`).join('')}</ul>`; };
+    const stepsList = p => { const st = allSteps(p); if (!st.length) return ''; return `<ul style="margin:4px 0 0 18px;padding:0">${st.map(x => `<li style="${F}font-size:11pt;color:${C.body};margin:0 0 2px ${x.sub ? '22px' : '0'};list-style:none">${x.kind === 'check' ? (x.done ? '&#9745; ' : '&#9744; ') : '&#8226; '}${inline(x.text)}</li>`).join('')}</ul>`; };
     let h = `<div style="${F}color:${C.ink}"><h1 style="${F}font-size:16pt;color:${C.head};margin:0 0 2px">Weekly Review, ${esc(weekLabel())}</h1>`;
     h += `<p style="${F}font-size:10pt;color:${C.meta};margin:0 0 12px">Painel Semanal de Pautas</p>`;
     const avisos = (state.meta._avisos.itens || []).map(i => parseSteps(i.texto)).filter(x => x.length);
@@ -1664,7 +1755,7 @@ body.is-dragging .row:hover { background: transparent; margin-inline: 0; padding
       items.forEach(p => {
         const meta = resumoMeta(p);
         L.push(`• ${p.titulo}${meta ? ', ' + meta : ''}`);
-        allSteps(p).forEach(x => L.push(`    ${x.kind === 'check' ? (x.done ? '☑' : '☐') : '-'} ${plain(x.text)}`));
+        allSteps(p).forEach(x => L.push(`    ${x.sub ? '    ' : ''}${x.kind === 'check' ? (x.done ? '☑' : '☐') : '-'} ${plain(x.text)}`));
       });
       L.push('');
     });
